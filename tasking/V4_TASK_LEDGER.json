@@ -1219,11 +1219,13 @@
         "dart analyze lib clean; dart format 274 files 0 changed; flutter test 867 pass",
         "DB freeze D-021 holds: no hosted DDL/DML/Storage/auth/secret change in P43",
         "release v1.0.0+29 preserved; no new release",
-        "aa7ca6c comments use the same public_profile_cards author name as post cards"
+        "aa7ca6c comments use the same public_profile_cards author name as post cards",
+        "76c5e92 records the launch-only device run (API 36 emulator: installs, starts, onboarding + sign-in gate) and the green CI",
+        "GH Flutter CI main-only green on 2fac961, aa7ca6c, 5312787, 66f1644; Pages deploy success"
       ],
       "blocker": "Owner database gate: approve docs/P43_DATABASE_GATE.md, apply migrations 1-3, seed first ADMIN. No device/emulator run available.",
       "started_at": "2026-11-25T00:00:00Z",
-      "updated_at": "2026-11-30T14:00:00Z",
+      "updated_at": "2026-11-30T16:00:00Z",
       "verified_commit": null
     }
   ]

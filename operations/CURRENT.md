@@ -47,9 +47,18 @@ post-apply checks, first-ADMIN seed). Every SQL function sets
 append-only by revoke + trigger; there is no permanent ban.
 
 Verified locally: `dart analyze lib` clean, `dart format lib test` 0 changed,
-`flutter test` 867 pass (fakes only). No device/emulator run.
+`flutter test` 867 pass (fakes only), `npm test` 20 pass, `npm run build:css` OK.
+GitHub "Flutter CI - main only" is green on `2fac961`, `aa7ca6c`, `5312787`,
+`66f1644` (the earlier format failures are fixed); Pages deploy succeeded.
 
-Still open: owner database gate, first ADMIN seed, UI polish captures, the
+Device evidence is launch-only: `flutter build apk --debug` with
+`--dart-define` URL + anon key, installed on an API 36 emulator, starts and
+renders the first-run onboarding and the Log In / Create Account gate without
+crashing. The signed-in P43 surfaces were not exercised on device - that needs a
+hosted test account and creating one is an auth write under the freeze.
+
+Still open: owner database gate, first ADMIN seed, signed-in device pass, UI
+polish captures, the
 Storage URL limitation (hiding a post does not revoke an already-known object
 URL), the P42 report backfill decision, and the release candidate. `v1.0.0+29`
 is preserved; no hosted DDL/DML/Storage/auth/secret change happened in P43.

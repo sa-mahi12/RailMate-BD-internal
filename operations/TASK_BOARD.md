@@ -20,8 +20,9 @@ owner approves the gate. Baseline app `f058afc`, docs `3b3812b`, release
 | Draft migrations (3 files) | READY_FOR_REVIEW | additive only; `search_path ''` on every function; queue tables RPC-only; audit append-only; no permanent ban; rollback per file — see `docs/P43_DATABASE_GATE.md` |
 | Hosted database | FROZEN | `D-021`; no DDL/DML/Storage/auth/secret change in P43 before owner approval |
 | New Android release | NOT STARTED | Owner approval required; `+29` preserved |
-| UI polish + before/after screenshots | PENDING | needs the board/admin screens to land first |
-| Full CI | IN PROGRESS | local suite 865 pass + analyze clean + format 0; GH run on `f667516` pending |
+| Device run | LAUNCH ONLY | debug APK installs and starts on API 36; onboarding + sign-in gate render. Signed-in board/console needs a hosted test account (auth write) - gated |
+| UI polish + before/after screenshots | PENDING | launch-only device pass so far |
+| Full CI | GREEN | local suite 867 pass + analyze clean + format 0; GH "Flutter CI - main only" success on `2fac961`, `aa7ca6c`, `5312787`, `66f1644` |
 | Release candidate | PENDING | needs the DB gate first; `v1.0.0+29` preserved |
 | Owner database gate | BLOCKED_OWNER_APPROVAL | `docs/P43_DATABASE_GATE.md`: 3 migrations in order, object inventory, data impact, rollback, recovery point, post-apply checks, first-ADMIN seed |
 

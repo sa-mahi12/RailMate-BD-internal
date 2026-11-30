@@ -30,6 +30,12 @@
 - P43 migrations are reviewed drafts, never executed: no hosted or local Postgres
   was permitted while they were written. Expect a staging pass and treat the
   rollback blocks as the recovery path (`docs/P43_DATABASE_GATE.md`).
+- No signed-in device pass exists for P43. The debug APK was built, installed and
+  started on an API 36 emulator (onboarding + sign-in gate render, no crash), but
+  reaching the board editor, My posts, the moderation console or block/unblock
+  needs a hosted account and creating one is an auth write under the freeze. Ask
+  the owner whether a throwaway test account is permitted, or exercise it after
+  the DB gate with the seeded ADMIN.
 - Storage objects stay readable by URL after a post is hidden. `attachments_read`
   now follows post visibility, so API metadata is closed, but the `post-media`
   bucket policy is unchanged; a reader holding an object URL can still load it.
