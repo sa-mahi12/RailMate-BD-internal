@@ -1216,16 +1216,18 @@
         "0e8c495 public timetable.html + 10 Node tests, deployed (Pages run 45562642693 success)",
         "bd00b49 docs/P43_PLAN.md + deployed capture",
         "f667516 board edit/delete + cleanup queue + My posts, comment replies/edit/report, moderation console/audit/blocks/receipts, 3 draft migrations (NOT applied)",
-        "dart analyze lib clean; dart format 274 files 0 changed; flutter test 867 pass",
+        "dart analyze lib clean; dart format 274 files 0 changed; flutter test 882 pass",
         "DB freeze D-021 holds: no hosted DDL/DML/Storage/auth/secret change in P43",
         "release v1.0.0+29 preserved; no new release",
         "aa7ca6c comments use the same public_profile_cards author name as post cards",
         "76c5e92 records the launch-only device run (API 36 emulator: installs, starts, onboarding + sign-in gate) and the green CI",
-        "GH Flutter CI main-only green on 2fac961, aa7ca6c, 5312787, 66f1644; Pages deploy success"
+        "GH Flutter CI main-only green on 2fac961, aa7ca6c, 5312787, 66f1644; Pages deploy success",
+        "a0c7511 private post-media bucket + visibility-gated signed URLs (migration 4, SignedMediaUrls, site loadMediaUrls); 3709933 canonical /storage/v1 path",
+        "live site check: anon signing returns 9 rows, /storage/v1 signed URL loads, /object/public still loads until migration 4 applies"
       ],
       "blocker": "Owner database gate: approve docs/P43_DATABASE_GATE.md, apply migrations 1-3, seed first ADMIN. No device/emulator run available.",
       "started_at": "2026-11-25T00:00:00Z",
-      "updated_at": "2026-11-30T16:00:00Z",
+      "updated_at": "2026-11-30T18:30:00Z",
       "verified_commit": null
     }
   ]

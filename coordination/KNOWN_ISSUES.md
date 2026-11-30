@@ -29,17 +29,28 @@
 
 - P43 migrations are reviewed drafts, never executed: no hosted or local Postgres
   was permitted while they were written. Expect a staging pass and treat the
-  rollback blocks as the recovery path (`docs/P43_DATABASE_GATE.md`).
+  rollback blocks as the recovery path (`docs/P43_DATABASE_GATE.md`). The owner
+  approved the four-file set on 2026-11-30 (including the private `post-media`
+  migration); the apply is waiting on a credential - `SUPABASE_ACCESS_TOKEN` +
+  DB password for `supabase db push`, or the Management API token used for the
+  P42 apply.
 - No signed-in device pass exists for P43. The debug APK was built, installed and
   started on an API 36 emulator (onboarding + sign-in gate render, no crash), but
   reaching the board editor, My posts, the moderation console or block/unblock
   needs a hosted account and creating one is an auth write under the freeze. Ask
   the owner whether a throwaway test account is permitted, or exercise it after
   the DB gate with the seeded ADMIN.
-- Storage objects stay readable by URL after a post is hidden. `attachments_read`
-  now follows post visibility, so API metadata is closed, but the `post-media`
-  bucket policy is unchanged; a reader holding an object URL can still load it.
-  Closing this needs a signed-URL/Storage-policy decision.
+- Storage: fixed in code, pending apply. `20261126000004_p43_post_media_visibility`
+  makes `post-media` private and gates signatures on `post_media_visible(name)`;
+  the app (`SignedMediaUrls`) and the site (`loadMediaUrls`) both sign before
+  rendering. Until that migration is applied the old public form still works -
+  verified live: the signed URL with `/storage/v1` loads, the public form also
+  still loads, which is exactly the gap the draft closes. Residual after apply: a
+  signature already handed out stays valid for its 10-minute lifetime.
+- GitHub Pages serves `site/assets/*` with a ~10-minute cache. A deploy that
+  changes media URL handling can therefore show broken images to a visitor whose
+  cached module is older than the origin. Re-check the live page after the TTL,
+  or ask the user for a hard reload.
 - P43 has no device or emulator run: post edit, My posts, comment replies/edits,
   the moderation console, block/unblock and the report sheet are covered by
   widget/unit tests with fakes only.

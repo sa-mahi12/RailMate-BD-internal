@@ -47,9 +47,20 @@ post-apply checks, first-ADMIN seed). Every SQL function sets
 append-only by revoke + trigger; there is no permanent ban.
 
 Verified locally: `dart analyze lib` clean, `dart format lib test` 0 changed,
-`flutter test` 867 pass (fakes only), `npm test` 20 pass, `npm run build:css` OK.
+`flutter test` 882 pass (fakes only), `npm test` 21 pass, `npm run build:css` OK.
 GitHub "Flutter CI - main only" is green on `2fac961`, `aa7ca6c`, `5312787`,
 `66f1644` (the earlier format failures are fixed); Pages deploy succeeded.
+
+Owner decision 2026-11-30: fix the hidden-post Storage gap now. `a0c7511`
+makes `post-media` private (migration 4, `public.post_media_visible(name)`, a
+visibility-gated SELECT policy, indexed lookup, rollback that restores the flag)
+and moves both clients to short-lived signed URLs: app `SignedMediaUrls`
+(batch signatures per page, 9-minute reuse, single-flight) and site
+`loadMediaUrls` (unresolved tiles degrade to text). `3709933` puts the site's
+signed URLs on the canonical `/storage/v1` path. Verified live on the deployed
+site: signing with the anon key returns rows for all 9 object paths, the
+`/storage/v1/object/sign/...` form loads, and the `/object/public/...` form still
+loads - i.e. the leak is real and only migration 4 closes it.
 
 Device evidence is launch-only: `flutter build apk --debug` with
 `--dart-define` URL + anon key, installed on an API 36 emulator, starts and
