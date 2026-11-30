@@ -2,8 +2,8 @@
 
 ## Latest — P43 official timetable + community completion, started 2026-11-25
 
-IN PROGRESS; PRODUCTION DATABASE FROZEN. The revised P43 handoff asks for a
-coherent UI, a source-backed official timetable, a completed Journey Board
+CODE COMPLETE, AWAITING OWNER DATABASE GATE; PRODUCTION DATABASE FROZEN.
+The revised P43 handoff asks for a coherent UI, a source-backed official timetable, a completed Journey Board
 (post edit/delete, comment replies/edit/delete/report, blocks, report receipts)
 and a real staff moderation console, with Norfold used only as reference and no
 hosted database change until the owner approves the gate.
@@ -18,6 +18,8 @@ Done and pushed on `main` (owner identity, direct commits):
 - `0e8c495` public `timetable.html` with a pure filter module (10 new Node
   tests) reading `site/data/official-timetable.json`.
 - `bd00b49` `docs/P43_PLAN.md` + deployed-page screenshot.
+- `f667516` Journey Board completion + moderation console + three draft
+  migrations (not applied), 865-test suite green.
 
 Data honesty: the Eastern PDF is a scan and the Western text layer extracts as
 legacy-font mojibake, so rows were read from the rendered page images. Only
@@ -26,10 +28,30 @@ intermediate stops, fare, platform and frequency are never inferred. The
 mail/express and commuter tables (Eastern pages 3–8, Western pages 2–15) are
 explicitly not imported yet and the manifest/UI say so.
 
-Still open in this phase: post edit/delete + media cleanup, comment threading,
-moderation console with roles/audit/blocks/receipts, draft migrations (not
-applied), UI polish with screenshots, full CI, release candidate, then the owner
-database gate. No new Android release and no hosted DDL/DML happened in P43.
+`f667516` completes the Journey Board: author post edit (body + ordered
+attachments, server-stamped `edited_at`), delete with a retryable Storage
+cleanup queue, My posts, one-level comment replies/edit/delete/report, and a
+staff moderation console (capability-gated queue, case, dismiss/hide/restore/
+remove/warn/suspend, append-only audit, one-way blocks, reporter receipts,
+neutral gate). Reports from posts, comments and profiles file into one queue via
+`submit_report`.
+
+Three additive draft migrations are committed and **NOT applied**:
+`20261126000001_p43_comments_threading.sql`,
+`20261126000002_p43_post_editing.sql`,
+`20261126000003_p43_moderation_console.sql`. `docs/P43_DATABASE_GATE.md` is the
+owner packet (object inventory, data impact, rollback, recovery point,
+post-apply checks, first-ADMIN seed). Every SQL function sets
+`search_path to ''`; the queue tables are RPC-only; `moderation_actions` is
+append-only by revoke + trigger; there is no permanent ban.
+
+Verified locally: `dart analyze lib` clean, `dart format lib test` 0 changed,
+`flutter test` 865 pass (fakes only). No device/emulator run.
+
+Still open: owner database gate, first ADMIN seed, UI polish captures, the
+Storage URL limitation (hiding a post does not revoke an already-known object
+URL), the P42 report backfill decision, and the release candidate. `v1.0.0+29`
+is preserved; no hosted DDL/DML/Storage/auth/secret change happened in P43.
 
 ## P42 — social web publication, 2026-11-24/25
 

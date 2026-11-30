@@ -298,7 +298,7 @@
       "dependencies": [
         "P00"
       ],
-      "objective": "Prepare 20–24 stations and 28–32 synthetic service templates with no official claims.",
+      "objective": "Prepare 20\u201324 stations and 28\u201332 synthetic service templates with no official claims.",
       "status": "VERIFIED",
       "current_owner": "COORDINATOR",
       "allowed_paths": [],
@@ -544,7 +544,7 @@
       "dependencies": [
         "P01"
       ],
-      "objective": "10–12 guide entries, richer facts, map/video/WebView polish.",
+      "objective": "10\u201312 guide entries, richer facts, map/video/WebView polish.",
       "status": "VERIFIED",
       "current_owner": "COORDINATOR",
       "allowed_paths": [],
@@ -821,7 +821,7 @@
         "every trip has 40 seats (782/782)",
         "occupancy 57.5% avg, 0-85% spread (tiers work)",
         "idempotent refresh: 648 again, zero churn",
-        "0 profiles / 0 bookings — no leaked test rows",
+        "0 profiles / 0 bookings \u2014 no leaked test rows",
         "handoffs/P32_P33.md"
       ],
       "blocker": null,
@@ -939,11 +939,18 @@
       "id": "P38",
       "title": "Mailjet signup email OTP and RailMate-only user reset",
       "preferred_owner": "COORDINATOR",
-      "dependencies": ["P37"],
+      "dependencies": [
+        "P37"
+      ],
       "objective": "Execute owner OTP/reset packet; preserve password registration, recovery, phone, login/logout and upload; next signed release.",
       "status": "BLOCKED_OWNER",
       "current_owner": "COORDINATOR",
-      "allowed_paths": ["lib/features/auth/", "test/auth/", "test/app_gate_p03_test.dart", "README.md"],
+      "allowed_paths": [
+        "lib/features/auth/",
+        "test/auth/",
+        "test/app_gate_p03_test.dart",
+        "README.md"
+      ],
       "evidence": [
         "Code pushed 5ebbf70f13509c0f5e86ed7668630264b40276b5 on main with real owner identity; no branch/PR/worktree",
         "README-only evidence correction pushed as 41e8e57f474b72166209d077792356950ae8c3a1 with skip-ci; released binary unchanged",
@@ -966,11 +973,19 @@
       "id": "P39",
       "title": "Demo readiness: horizon refresh, auth-function hardening, live flow re-verification",
       "preferred_owner": "COORDINATOR",
-      "dependencies": ["P38"],
+      "dependencies": [
+        "P38"
+      ],
       "objective": "Make the released app usable now and close the auth-function security advisories without changing app behaviour.",
       "status": "BLOCKED_OWNER",
       "current_owner": "COORDINATOR",
-      "allowed_paths": ["supabase/migrations/", "coordination/", "governance/", "handoffs/", "tasking/"],
+      "allowed_paths": [
+        "supabase/migrations/",
+        "coordination/",
+        "governance/",
+        "handoffs/",
+        "tasking/"
+      ],
       "evidence": [
         "refresh_demo_horizon(20) returned 648; trips 1186->1682, seats 47320->67160, horizon 2026-11-08->2026-11-24, 32 trips on the last picker day; bookings 0, occupied seats 0",
         "Hosted migration 20261104060034 auth_function_hardening applied: normalize_username pinned to empty search_path with pg_catalog-qualified builtins; bootstrap_new_user EXECUTE revoked from PUBLIC/anon/authenticated (ACL now postgres+service_role)",
@@ -994,15 +1009,15 @@
         "Genuine signup for the owner-requested address driven from the shipped +12 app at 19:26 +06:00: Auth 200 with confirmation_sent_at, user_confirmation_requested 200, app reached 'Verify your account - Enter the 6-digit code sent to ...'; the account is left unconfirmed (disposable password) for the inbox holder to finish",
         "Owner-reported 'error in username' reproduced on the published +12 APK: typing a username reached the widget (accessibility tree carried the text) but nothing was painted, and the green Available pill rendered across the middle of the field; a second typing attempt then exceeded 20 characters and surfaced 'Use 3-20 characters'",
         "Root cause: the pill was wrapped in a plain Center inside InputDecoration.suffixIcon, and Center expands to the width offered, so the suffix consumed the input row and the editable area collapsed to zero width",
-        "Fix 0765a3e: pill and spinner shrink-wrapped (Center widthFactor/heightFactor 1) on the trailing edge; field reuses auth_theme tokens so it matches AuthField; alternate_email icon in both branches; field reports the in-flight 'checking' state so RegisterScreen blocks submit with 'Still checking that username — one moment.'; availability query capped at 8 s with a 'Could not check availability — retry.' fallback; register password helper corrected to 'Use at least 8 characters.' (only rule the app enforces)",
+        "Fix 0765a3e: pill and spinner shrink-wrapped (Center widthFactor/heightFactor 1) on the trailing edge; field reuses auth_theme tokens so it matches AuthField; alternate_email icon in both branches; field reports the in-flight 'checking' state so RegisterScreen blocks submit with 'Still checking that username \u2014 one moment.'; availability query capped at 8 s with a 'Could not check availability \u2014 retry.' fallback; register password helper corrected to 'Use at least 8 characters.' (only rule the app enforces)",
         "New test/username_field_test.dart (5 widget tests: text stays visible, pill on the trailing edge, taken and invalid states, parent notification, hung-query timeout); full suite 565/565, flutter analyze and dart format clean",
         "Release run 42390118106 success -> v1.0.0+13 (commit 0765a3e, versionCode 13, signed, 8 assets; x86_64 SHA256 matched SHA256SUMS.txt); dispatch attempts 42389738758 and 42389989385 were cancelled before publishing and created no tag or release",
-        "Verified on the emulator with the published +13 APK: typed name visible with the Available pill on the trailing edge, red 'That username is taken — try another.' for a claimed name, red 'Use 3-20 characters.' for over-long input, and the corrected eight-character helper under the password field",
+        "Verified on the emulator with the published +13 APK: typed name visible with the Available pill on the trailing edge, red 'That username is taken \u2014 try another.' for a claimed name, red 'Use 3-20 characters.' for over-long input, and the corrected eight-character helper under the password field",
         "Owner follow-up: username availability moved out of the input - one 12 px helper line under the box instead of a pill (grey '3-20 characters: lowercase letters, numbers or _.' when idle, grey 'Checking availability...' plus a shrink-wrapped trailing spinner in flight, green 'Username is available.', and red error text with a red border for taken/invalid/failed), so nothing can overlap the typed name",
         "Email diagnosis 2026-11-08: auth.users shows the owner-requested account with confirmation_sent_at 2026-11-07 13:26:39Z and nothing later, so the sign-up retries produced no new email; Supabase answers a repeated sign-up with an obfuscated user (empty identities) and deliberately sends nothing",
         "Fix 17d4bb3: AuthUser.alreadyRegistered detects that obfuscated answer and AuthState requests a real resend before routing to the verify screen; an already-verified address yields 'That email is already registered. Try logging in instead.' and 429s map to 'Too many emails were requested. Wait a minute and try again.'; 3 new cases in test/auth/repeat_signup_test.dart plus an idle-helper widget test, full suite 569/569, flutter analyze and dart format clean",
         "Live email-lane probe 2026-11-08 14:47-14:53Z: three sign-ups to two independent disposable providers (addresses withheld) each returned POST /auth/v1/signup 200 with user_confirmation_requested, but no mailbox received anything within 3-4 minutes (one was still empty after ~15 min) and GoTrue logged no SMTP error - the Mailjet/SMTP leg is unhealthy independently of the app; all three probe users were deleted via the Auth Admin API (auth_users back to 2, profiles 2, usernames 2, 0 orphan rows)",
-        "Release run 42492228769 success -> v1.0.0+14 (commit 17d4bb3, versionCode 14, signed, 8 assets; x86_64 SHA256 matched SHA256SUMS.txt); verified on the emulator with the published +14 APK: small green 'Username is available.' under the box with the typed name visible, and red 'That username is taken — try another.' plus a red border for a claimed name"
+        "Release run 42492228769 success -> v1.0.0+14 (commit 17d4bb3, versionCode 14, signed, 8 assets; x86_64 SHA256 matched SHA256SUMS.txt); verified on the emulator with the published +14 APK: small green 'Username is available.' under the box with the typed name visible, and red 'That username is taken \u2014 try another.' plus a red border for a claimed name"
       ],
       "blocker": "Owner-side only: install +14, log in, change the weak demo password, finish the signup code step from the inbox, restore the auth SMTP/Mailjet lane (valid credentials plus a sender that passes DMARC), and configure SMS for the live phone claim.",
       "started_at": "2026-11-04T06:00:00Z",
@@ -1052,18 +1067,36 @@
       "id": "P41",
       "title": "Final closure: Telegram contact alternative, map provider, BYOK audit, owner/security handoff and +27",
       "preferred_owner": "COORDINATOR",
-      "dependencies": ["P40"],
+      "dependencies": [
+        "P40"
+      ],
       "objective": "Ship code-complete Telegram contact verification and defensible map/BYOK closure; publish signed +27 and reconcile documents without fabricating live/provider/physical evidence.",
       "status": "BLOCKED_OWNER",
       "current_owner": "COORDINATOR",
       "allowed_paths": [
-        "README.md", "docs/owner/", "docs/qa/", "docs/security/",
-        "lib/features/auth/telegram/", "lib/app/", "lib/features/profile/",
-        "lib/features/station_guide/", "lib/features/ai/key/byok_vault.dart",
-        "android/app/src/main/AndroidManifest.xml", "pubspec.yaml", "pubspec.lock",
-        "supabase/functions/_shared/", "supabase/functions/telegram-challenge/",
-        "supabase/functions/telegram-webhook/", "supabase/migrations/20261120000001_telegram_phone_verification.sql",
-        "test/", "web-guide/", "coordination/", "governance/", "qa/", "tasking/", "operations/"
+        "README.md",
+        "docs/owner/",
+        "docs/qa/",
+        "docs/security/",
+        "lib/features/auth/telegram/",
+        "lib/app/",
+        "lib/features/profile/",
+        "lib/features/station_guide/",
+        "lib/features/ai/key/byok_vault.dart",
+        "android/app/src/main/AndroidManifest.xml",
+        "pubspec.yaml",
+        "pubspec.lock",
+        "supabase/functions/_shared/",
+        "supabase/functions/telegram-challenge/",
+        "supabase/functions/telegram-webhook/",
+        "supabase/migrations/20261120000001_telegram_phone_verification.sql",
+        "test/",
+        "web-guide/",
+        "coordination/",
+        "governance/",
+        "qa/",
+        "tasking/",
+        "operations/"
       ],
       "evidence": [
         "Runtime code pushed 8df16542093f4a6cabb7efa86497cd2eced551e1 on main, 34 files; generated .flutter-plugins-dependencies and .serena left untouched",
@@ -1098,16 +1131,36 @@
       "id": "P42",
       "title": "Real social sharing: live public web view, multi-format attachments, permanent links, reporting",
       "preferred_owner": "COORDINATOR",
-      "dependencies": ["P20", "P21", "P22", "P30"],
+      "dependencies": [
+        "P20",
+        "P21",
+        "P22",
+        "P30"
+      ],
       "objective": "Turn Journey Board into a shareable social feature: a live GitHub Pages view of the hosted data, posts with up to ten typed attachments (image, uploaded video, document, external link), permanent post/profile links usable in a browser and in the app, safe public author identity, preserved comments/likes/dislikes/ratings/realtime, and post/profile reporting - verified with two independent accounts and real browser evidence.",
       "status": "VERIFIED",
       "current_owner": "COORDINATOR",
       "allowed_paths": [
-        "README.md", "docs/P42_SOCIAL_WEB.md", "docs/moderation/", "docs/qa/p42/",
-        "lib/app/", "lib/features/board/", "android/app/src/main/AndroidManifest.xml",
-        "pubspec.yaml", "pubspec.lock", "test/", "site/", "scripts/",
-        "supabase/migrations/20261124000001_p42_social_web.sql", ".github/workflows/deploy-pages.yml",
-        ".gitignore", "coordination/", "governance/", "qa/", "tasking/", "operations/"
+        "README.md",
+        "docs/P42_SOCIAL_WEB.md",
+        "docs/moderation/",
+        "docs/qa/p42/",
+        "lib/app/",
+        "lib/features/board/",
+        "android/app/src/main/AndroidManifest.xml",
+        "pubspec.yaml",
+        "pubspec.lock",
+        "test/",
+        "site/",
+        "scripts/",
+        "supabase/migrations/20261124000001_p42_social_web.sql",
+        ".github/workflows/deploy-pages.yml",
+        ".gitignore",
+        "coordination/",
+        "governance/",
+        "qa/",
+        "tasking/",
+        "operations/"
       ],
       "evidence": [
         "Published on main under owner identity sa-mahi12 as seven direct commits: c8565cd (feature, 55 files), 96754ab (avatar initials), 02273bb (no feed rebuild during video playback), ad64f65 (deploy-time asset cache stamp), 84dd332 (evidence docs), 140d14c (1 post inflection), c556e5d (profile screenshot). .serena/ untracked; no branch, PR or worktree",
@@ -1125,6 +1178,52 @@
       "started_at": "2026-11-24T00:00:00Z",
       "updated_at": "2026-11-25T00:00:00Z",
       "verified_commit": "f058afc"
+    },
+    {
+      "id": "P43",
+      "title": "Revised community + official timetable: board completion, comment threads, moderation console",
+      "preferred_owner": "COORDINATOR",
+      "dependencies": [
+        "P42"
+      ],
+      "objective": "Ship a coherent board with post edit/delete and retryable media cleanup, one-level comment replies/edit/delete/report, a staff moderation console with append-only audit and one-way blocks, and a source-backed official published timetable separate from the academic demo booking. Norfold is reference only (no copied code). No hosted database change before owner approval.",
+      "status": "READY_FOR_REVIEW",
+      "current_owner": "COORDINATOR",
+      "allowed_paths": [
+        "lib/features/timetable",
+        "lib/features/moderation",
+        "lib/features/board/post",
+        "lib/features/board/comments",
+        "lib/features/board/profile",
+        "lib/features/profile",
+        "lib/app",
+        "assets/data",
+        "tools/official_timetable",
+        "tools/build_official_timetable.py",
+        "site",
+        "supabase/migrations/20261126000001_p43_comments_threading.sql",
+        "supabase/migrations/20261126000002_p43_post_editing.sql",
+        "supabase/migrations/20261126000003_p43_moderation_console.sql",
+        "test/timetable",
+        "test/moderation",
+        "test/board",
+        "docs/P43_PLAN.md",
+        "docs/P43_DATABASE_GATE.md",
+        "docs/P43_BOARD_AND_SAFETY.md"
+      ],
+      "evidence": [
+        "bf3f347 official timetable mode: both PDFs SHA-256, 130 intercity rows with page+serial, 4 exclusions, coverage gaps, 21 new Flutter tests",
+        "0e8c495 public timetable.html + 10 Node tests, deployed (Pages run 45562642693 success)",
+        "bd00b49 docs/P43_PLAN.md + deployed capture",
+        "f667516 board edit/delete + cleanup queue + My posts, comment replies/edit/report, moderation console/audit/blocks/receipts, 3 draft migrations (NOT applied)",
+        "dart analyze lib clean; dart format 274 files 0 changed; flutter test 865 pass",
+        "DB freeze D-021 holds: no hosted DDL/DML/Storage/auth/secret change in P43",
+        "release v1.0.0+29 preserved; no new release"
+      ],
+      "blocker": "Owner database gate: approve docs/P43_DATABASE_GATE.md, apply migrations 1-3, seed first ADMIN. No device/emulator run available.",
+      "started_at": "2026-11-25T00:00:00Z",
+      "updated_at": "2026-11-30T12:00:00Z",
+      "verified_commit": null
     }
   ]
 }

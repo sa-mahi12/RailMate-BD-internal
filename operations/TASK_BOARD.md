@@ -14,14 +14,16 @@ owner approves the gate. Baseline app `f058afc`, docs `3b3812b`, release
 | Official timetable dataset | DONE | Both PDFs SHA-256 hashed; 130 intercity rows transcribed with page+serial; 4 ambiguous printed rows excluded; mail/express + commuter tables recorded as not imported; builder validates times/stations/serials |
 | Official timetable app mode | DONE | `lib/features/timetable` models/repository/query/list/detail/station screens + home entry; analyze clean; 21 new tests in `test/timetable` |
 | Official timetable public page | LIVE | `timetable.html` on Pages, 126 published rows rendered from `site/data/official-timetable.json`; 10 Node tests; deploy run 45562642693 success at `0e8c495` |
-| Post edit/delete + My Posts | IN PROGRESS | worker packet: edited_at, attachment position, cleanup table, draft migration (not applied) |
-| Comment replies/edit/delete/report | IN PROGRESS | worker packet: one-level threading, realtime update/delete, draft migration (not applied) |
-| Moderation console + roles + blocks + receipts | IN PROGRESS | worker packet: staff_roles/capabilities, audit, visibility, sanctions, blocks, RPCs (draft only) |
+| Post edit/delete + My Posts | DONE | `f667516`: pre-filled editor, edited marker, ordered attachments, queue-first delete with retry, My posts + pending banner; `post_edit_test`/`post_delete_cleanup_test`/`my_posts_test` |
+| Comment replies/edit/delete/report | DONE | `f667516`: one-level replies, inline own-row edit, delete states reply count, report into the unified queue; `comment_thread_p43_test` (1097 lines) + realtime tests |
+| Moderation console + roles + blocks + receipts | DONE | `f667516`: capability gate, queue/case/decide, append-only audit, one-way blocks, receipts; 12 test files under `test/moderation` |
+| Draft migrations (3 files) | READY_FOR_REVIEW | additive only; `search_path ''` on every function; queue tables RPC-only; audit append-only; no permanent ban; rollback per file — see `docs/P43_DATABASE_GATE.md` |
 | Hosted database | FROZEN | `D-021`; no DDL/DML/Storage/auth/secret change in P43 before owner approval |
 | New Android release | NOT STARTED | Owner approval required; `+29` preserved |
 | UI polish + before/after screenshots | PENDING | needs the board/admin screens to land first |
-| Full CI + release candidate | PENDING | after integration and the UI pass |
-| Owner database gate | BLOCKED_OWNER_APPROVAL | present migration set, rollback, data impact, recovery point, post-apply checks |
+| Full CI | IN PROGRESS | local suite 865 pass + analyze clean + format 0; GH run on `f667516` pending |
+| Release candidate | PENDING | needs the DB gate first; `v1.0.0+29` preserved |
+| Owner database gate | BLOCKED_OWNER_APPROVAL | `docs/P43_DATABASE_GATE.md`: 3 migrations in order, object inventory, data impact, rollback, recovery point, post-apply checks, first-ADMIN seed |
 
 ## P42 social web publication (2026-11-24/25)
 

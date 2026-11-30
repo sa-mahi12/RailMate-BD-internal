@@ -24,3 +24,24 @@
 - P42 device gap: the composer, the per-kind attachment renderers and the
   `railmatebd://post|profile` deep links are unit-tested and observed through the
   hosted API, but no phone or emulator run of those screens was performed.
+
+## Open follow-ups after P43 (2026-11-30)
+
+- P43 migrations are reviewed drafts, never executed: no hosted or local Postgres
+  was permitted while they were written. Expect a staging pass and treat the
+  rollback blocks as the recovery path (`docs/P43_DATABASE_GATE.md`).
+- Storage objects stay readable by URL after a post is hidden. `attachments_read`
+  now follows post visibility, so API metadata is closed, but the `post-media`
+  bucket policy is unchanged; a reader holding an object URL can still load it.
+  Closing this needs a signed-URL/Storage-policy decision.
+- P43 has no device or emulator run: post edit, My posts, comment replies/edits,
+  the moderation console, block/unblock and the report sheet are covered by
+  widget/unit tests with fakes only.
+- P43 has no staff-role management UI. The first `ADMIN` row must be seeded by the
+  owner once migration 3 is applied; until then every account sees the neutral
+  moderation gate.
+- Pre-P43 reports live in the P42 tables and are not backfilled into the unified
+  queue. The backfill block in migration 3 is commented and inert; the UI states
+  the gap in the report sheet and on My reports.
+- `moderation_actions.actor_id` is `ON DELETE RESTRICT`, so deleting a staff auth
+  user who has moderation history is refused by design.
