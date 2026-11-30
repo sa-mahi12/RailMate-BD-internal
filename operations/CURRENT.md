@@ -19,7 +19,8 @@ Done and pushed on `main` (owner identity, direct commits):
   tests) reading `site/data/official-timetable.json`.
 - `bd00b49` `docs/P43_PLAN.md` + deployed-page screenshot.
 - `f667516` Journey Board completion + moderation console + three draft
-  migrations (not applied), 865-test suite green.
+  migrations (not applied). `aa7ca6c` gives comments the same public author
+  names the post cards use. 867-test suite green.
 
 Data honesty: the Eastern PDF is a scan and the Western text layer extracts as
 legacy-font mojibake, so rows were read from the rendered page images. Only
@@ -46,7 +47,7 @@ post-apply checks, first-ADMIN seed). Every SQL function sets
 append-only by revoke + trigger; there is no permanent ban.
 
 Verified locally: `dart analyze lib` clean, `dart format lib test` 0 changed,
-`flutter test` 865 pass (fakes only). No device/emulator run.
+`flutter test` 867 pass (fakes only). No device/emulator run.
 
 Still open: owner database gate, first ADMIN seed, UI polish captures, the
 Storage URL limitation (hiding a post does not revoke an already-known object
