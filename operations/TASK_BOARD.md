@@ -24,7 +24,7 @@ owner approves the gate. Baseline app `f058afc`, docs `3b3812b`, release
 | UI polish + before/after screenshots | PENDING | launch-only device pass so far |
 | Full CI | GREEN | local suite 867 pass + analyze clean + format 0; GH "Flutter CI - main only" success on `2fac961`, `aa7ca6c`, `5312787`, `66f1644` |
 | Release candidate | PENDING | needs the DB gate first; `v1.0.0+29` preserved |
-| Owner database gate | **DONE 2026-12-01** | Applied through the hosted Supabase MCP server (OAuth, project-scoped) after a full rolled-back rehearsal; two defects found and fixed forward (block symmetry, anon grants). Open: first `ADMIN` seed, signed-in device pass |
+| Owner database gate | **DONE 2026-12-01** | Applied through the hosted Supabase MCP server (OAuth, project-scoped) after a full rolled-back rehearsal; two defects found and fixed forward (block symmetry, anon grants). First `ADMIN` seeded for `sanjidamahi2005@gmail.com`. Open: signed-in device pass, release decision |
 
 ## P42 social web publication (2026-11-24/25)
 

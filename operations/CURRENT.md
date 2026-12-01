@@ -42,11 +42,16 @@ affects 0 rows; a member setting `visibility` gets `VISIBILITY_STAFF_ONLY`;
 `/object/public/post-media/...` now returns 400 while single and batch
 `/object/sign/post-media` return URLs that load (645 019 bytes on the probe).
 
-Still open: the first `ADMIN` row (owner's auth uid; the console stays neutral
-without it) and a signed-in device pass. Pre-existing history drift, not from
-P43: `20261103000001_realtime_publication` has no history row although its effect
-exists; `20261120000001_telegram_phone_verification` was never applied and has no
-tables.
+Still open: the signed-in device pass and a release decision. Pre-existing history
+drift, not from P43: `20261103000001_realtime_publication` has no history row
+although its effect exists; `20261120000001_telegram_phone_verification` was never
+applied and has no tables.
+
+The first `ADMIN` row was seeded on the owner's instruction:
+`sanjidamahi2005@gmail.com` (`6a9f953e-…`). Verified with that account's claims -
+`my_staff_identity()` returns `{role: ADMIN}`, `is_staff('moderation.queue')` is
+true, `moderation_queue()` returns its envelope instead of FORBIDDEN. One row, so
+deleting it restores the neutral card.
 
 The deployed site was then loaded in the paired browser with the bucket already
 private: 3 `<img>` elements, all `/storage/v1/object/sign/post-media/...`, all
