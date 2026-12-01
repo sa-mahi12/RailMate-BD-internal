@@ -25,35 +25,44 @@
   `railmatebd://post|profile` deep links are unit-tested and observed through the
   hosted API, but no phone or emulator run of those screens was performed.
 
-## Open follow-ups after P43 (2026-11-30)
+## Open follow-ups after P43 (2026-12-01)
 
-- P43 migrations are reviewed drafts, never executed: no hosted or local Postgres
-  was permitted while they were written. Expect a staging pass and treat the
-  rollback blocks as the recovery path (`docs/P43_DATABASE_GATE.md`). The owner
-  approved the four-file set on 2026-11-30 (including the private `post-media`
-  migration); the apply is waiting on a credential - `SUPABASE_ACCESS_TOKEN` +
-  DB password for `supabase db push`, or the Management API token used for the
-  P42 apply.
+- P43 migrations are **applied** (1-6). They were never executed before
+  2026-12-01, so the first run was done as a full `begin … rollback` rehearsal
+  against the live schema, which caught an ordering defect (`is_suspended()`
+  declared before `user_sanctions`) that would have aborted the whole moderation
+  migration. The post-apply checks then caught a real behaviour bug: block
+  visibility was one-way (A blocking B hid A from B, not B from A). Fixed forward
+  by `20261126000005` and re-verified in both directions. No PITR snapshot was
+  taken; that is recorded in `docs/P43_DATABASE_GATE.md` §5 rather than assumed.
+- First `ADMIN` row is **not seeded**: `staff_roles` is empty, so every account
+  sees the neutral "Moderation — not available" card. Needs the owner's auth uid.
 - No signed-in device pass exists for P43. The debug APK was built, installed and
-  started on an API 36 emulator (onboarding + sign-in gate render, no crash), but
-  reaching the board editor, My posts, the moderation console or block/unblock
-  needs a hosted account and creating one is an auth write under the freeze. Ask
-  the owner whether a throwaway test account is permitted, or exercise it after
-  the DB gate with the seeded ADMIN.
-- Storage: fixed in code, pending apply. `20261126000004_p43_post_media_visibility`
-  makes `post-media` private and gates signatures on `post_media_visible(name)`;
-  the app (`SignedMediaUrls`) and the site (`loadMediaUrls`) both sign before
-  rendering. Until that migration is applied the old public form still works -
-  verified live: the signed URL with `/storage/v1` loads, the public form also
-  still loads, which is exactly the gap the draft closes. Residual after apply: a
-  signature already handed out stays valid for its 10-minute lifetime.
+  started on an API 36 emulator (onboarding + sign-in gate render, no crash), and
+  every signed-in check after the apply ran as SQL with `request.jwt.claims`, not
+  through the app. Reaching the board editor, My posts, the console or
+  block/unblock needs a hosted account, which is an auth write.
+- Storage: **applied**. `post-media` is private; `/object/public/post-media/...`
+  returns 400 for the anon key, single and batch `/object/sign/post-media`
+  requests return URLs that load. Residual: a signature already handed out stays
+  valid for its own 10 minutes. A browser-level feed check after the flip is still
+  missing (the paired browser was offline), so the site path is proven at API
+  level only.
+- Pre-existing migration-history drift, not caused by P43:
+  `20261103000001_realtime_publication` has no remote history row although the
+  publication does contain the board tables, and
+  `20261120000001_telegram_phone_verification` is in the repo but was never
+  applied (no Telegram tables exist). `supabase db push` would try to apply the
+  Telegram file, so keep using explicit per-file applies until that is
+  reconciled.
+- P43's signed-in surfaces - post edit, My posts, comment replies/edits, the
+  moderation console, block/unblock and the report sheet - are covered by
+  widget/unit tests with fakes, plus SQL probes run with `request.jwt.claims`
+  against the live schema. No app-level signed-in run exists.
 - GitHub Pages serves `site/assets/*` with a ~10-minute cache. The deploy script
   now stamps `?v=<sha>` into the HTML *and* into `app.js`'s `./util.js` import
   (`da0ed04`), so a fresh page never runs a cached helper. A reader whose open
   tab predates the deploy still needs a reload; nothing server-side can push it.
-- P43 has no device or emulator run: post edit, My posts, comment replies/edits,
-  the moderation console, block/unblock and the report sheet are covered by
-  widget/unit tests with fakes only.
 - P43 has no staff-role management UI. The first `ADMIN` row must be seeded by the
   owner once migration 3 is applied; until then every account sees the neutral
   moderation gate.

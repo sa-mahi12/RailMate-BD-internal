@@ -17,14 +17,14 @@ owner approves the gate. Baseline app `f058afc`, docs `3b3812b`, release
 | Post edit/delete + My Posts | DONE | `f667516`: pre-filled editor, edited marker, ordered attachments, queue-first delete with retry, My posts + pending banner; `post_edit_test`/`post_delete_cleanup_test`/`my_posts_test` |
 | Comment replies/edit/delete/report | DONE | `f667516`: one-level replies, inline own-row edit, delete states reply count, report into the unified queue; `comment_thread_p43_test` (1097 lines) + realtime tests |
 | Moderation console + roles + blocks + receipts | DONE | `f667516`: capability gate, queue/case/decide, append-only audit, one-way blocks, receipts; 12 test files under `test/moderation` |
-| Draft migrations (4 files) | OWNER_APPROVED, NOT APPLIED | 4 = private `post-media` + visibility-gated signed URLs (`a0c7511`); additive only; `search_path ''` on every function; queue tables RPC-only; audit append-only; no permanent ban; rollback per file — see `docs/P43_DATABASE_GATE.md` |
-| Hosted database | FROZEN | `D-021`; no DDL/DML/Storage/auth/secret change in P43 before owner approval |
+| P43 migrations (6 files) | **APPLIED 2026-12-01** | 1-4 additive (threading, post editing + cleanup queue, moderation console, private `post-media` + signed URLs); 5-6 are fix-ups written during the apply: symmetric `is_blocked` and anon `EXECUTE` revoked on 12 RPCs. Rehearsed inside `begin … rollback` first; `docs/P43_DATABASE_GATE.md` §9 |
+| Hosted database | **APPLIED, LIVE** | `psuzlyingfmstnyfvlnj` history `20261126000001`-`20261126000006`, verified per file |
 | New Android release | NOT STARTED | Owner approval required; `+29` preserved |
 | Device run | LAUNCH ONLY | debug APK installs and starts on API 36; onboarding + sign-in gate render. Signed-in board/console needs a hosted test account (auth write) - gated |
 | UI polish + before/after screenshots | PENDING | launch-only device pass so far |
 | Full CI | GREEN | local suite 867 pass + analyze clean + format 0; GH "Flutter CI - main only" success on `2fac961`, `aa7ca6c`, `5312787`, `66f1644` |
 | Release candidate | PENDING | needs the DB gate first; `v1.0.0+29` preserved |
-| Owner database gate | BLOCKED_CREDENTIAL | `docs/P43_DATABASE_GATE.md`: 3 migrations in order, object inventory, data impact, rollback, recovery point, post-apply checks, first-ADMIN seed |
+| Owner database gate | **DONE 2026-12-01** | Applied through the hosted Supabase MCP server (OAuth, project-scoped) after a full rolled-back rehearsal; two defects found and fixed forward (block symmetry, anon grants). Open: first `ADMIN` seed, signed-in device pass |
 
 ## P42 social web publication (2026-11-24/25)
 

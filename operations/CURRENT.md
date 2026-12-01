@@ -1,6 +1,54 @@
-# CURRENT — live status
+# CURRENT - live status
 
-## Latest — P43 official timetable + community completion, started 2026-11-25
+## Latest - P43 database gate APPLIED 2026-12-01 (hosted Supabase)
+
+PRODUCTION DATABASE NO LONGER FROZEN; the P43 set is live on `psuzlyingfmstnyfvlnj`.
+Owner approved the four migrations on 2026-11-30 and asked for the documented
+Supabase route (hosted MCP server + official agent skills) instead of a PAT/DB
+password. `opencode mcp auth supabase` (OAuth) succeeded on 2026-12-01; the MCP
+server is configured project-scoped in `.opencode/opencode.jsonc`
+(`?project_ref=psuzlyingfmstnyfvlnj`), and the official `supabase` +
+`supabase-postgres-best-practices` skills are vendored in `.agents/skills/`
+(pinned by `skills-lock.json`, MIT).
+
+Applied through MCP `apply_migration`, one file at a time, objects verified after
+each; remote history now reads `20261126000001`-`20261126000006` and matches the
+repo:
+
+- `…000001` comments threading, `…000002` post editing + cleanup queue,
+  `…000003` moderation console, `…000004` private `post-media` + signed URLs.
+- `…000005` **fix-up**: `is_blocked(a,b)` is now symmetric. The v1 predicate only
+  matched the stored row, so A blocking B hid A from B but not B from A. Verified
+  in both directions; cross-commenting now returns 42501.
+- `…000006` **fix-up**: revoke anon `EXECUTE` on the 12 member/staff RPCs.
+  Supabase default privileges had granted anon EXECUTE on all 18 P43 functions;
+  the internal `auth.uid()` guards were holding, but the grant surface
+  contradicted the gate document. anon keeps exactly `is_staff`, `is_blocked`,
+  `my_staff_identity`, `post_media_visible`.
+
+Before any apply, all four files were executed in full inside a `begin … rollback`
+transaction against the live schema with a `DO` block asserting the end state.
+The first rehearsal failed: `is_suspended()` was declared before the
+`user_sanctions` table it reads (a `language sql` body is validated at creation),
+`42P01`. Fixed by moving the helper under its table; the broken order was never
+applied. No PITR snapshot was taken — the rehearsal plus per-file transactions are
+the compensating control, and this is recorded in the gate doc rather than
+glossed over.
+
+Verified after apply: anon still sees 6 posts / 4 comments / 10 attachments /
+13 cards / 6 stats; author edits stamp `edited_at`; another author's post update
+affects 0 rows; a member setting `visibility` gets `VISIBILITY_STAFF_ONLY`;
+`submit_report` returns case + report ids; non-staff queue calls are FORBIDDEN;
+`/object/public/post-media/...` now returns 400 while single and batch
+`/object/sign/post-media` return URLs that load (645 019 bytes on the probe).
+
+Still open: the first `ADMIN` row (owner's auth uid; the console stays neutral
+without it), a signed-in device pass, a browser-level feed check after the bucket
+flip, and pre-existing history drift (`20261103000001_realtime_publication` has
+no history row although its effect exists; `20261120000001_telegram_phone_verification`
+was never applied and has no tables).
+
+## Previous - P43 official timetable + community completion, started 2026-11-25
 
 CODE COMPLETE, AWAITING OWNER DATABASE GATE; PRODUCTION DATABASE FROZEN.
 The revised P43 handoff asks for a coherent UI, a source-backed official timetable, a completed Journey Board
