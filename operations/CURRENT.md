@@ -43,10 +43,15 @@ affects 0 rows; a member setting `visibility` gets `VISIBILITY_STAFF_ONLY`;
 `/object/sign/post-media` return URLs that load (645 019 bytes on the probe).
 
 Still open: the first `ADMIN` row (owner's auth uid; the console stays neutral
-without it), a signed-in device pass, a browser-level feed check after the bucket
-flip, and pre-existing history drift (`20261103000001_realtime_publication` has
-no history row although its effect exists; `20261120000001_telegram_phone_verification`
-was never applied and has no tables).
+without it) and a signed-in device pass. Pre-existing history drift, not from
+P43: `20261103000001_realtime_publication` has no history row although its effect
+exists; `20261120000001_telegram_phone_verification` was never applied and has no
+tables.
+
+The deployed site was then loaded in the paired browser with the bucket already
+private: 3 `<img>` elements, all `/storage/v1/object/sign/post-media/...`, all
+loaded (640/1080/1080 px), 0 broken - the browser-level check the API probes
+could not cover.
 
 ## Previous - P43 official timetable + community completion, started 2026-11-25
 
