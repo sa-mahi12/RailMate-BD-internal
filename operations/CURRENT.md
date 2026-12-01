@@ -46,6 +46,15 @@ post-apply checks, first-ADMIN seed). Every SQL function sets
 `search_path to ''`; the queue tables are RPC-only; `moderation_actions` is
 append-only by revoke + trigger; there is no permanent ban.
 
+Live verification of the media change (deployed site, Chrome):
+6 cards; every `img` uses `/storage/v1/object/sign/post-media/...` and none uses
+`/object/public/...`; the above-the-fold feed image and all three image-bearing
+permalinks load (`naturalWidth > 0`); the anon key signs all 9 object paths.
+The public form **also** still loads - proof the leak exists until migration 4
+lands. `da0ed04` also fixed a deploy-cache trap: the Pages stamp covered the HTML
+but not `app.js`'s `./util.js` import, so a fresh `app.js` could run a cached
+`util.js`.
+
 Verified locally: `dart analyze lib` clean, `dart format lib test` 0 changed,
 `flutter test` 882 pass (fakes only), `npm test` 21 pass, `npm run build:css` OK.
 GitHub "Flutter CI - main only" is green on `2fac961`, `aa7ca6c`, `5312787`,

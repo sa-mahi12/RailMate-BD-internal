@@ -47,10 +47,10 @@
   verified live: the signed URL with `/storage/v1` loads, the public form also
   still loads, which is exactly the gap the draft closes. Residual after apply: a
   signature already handed out stays valid for its 10-minute lifetime.
-- GitHub Pages serves `site/assets/*` with a ~10-minute cache. A deploy that
-  changes media URL handling can therefore show broken images to a visitor whose
-  cached module is older than the origin. Re-check the live page after the TTL,
-  or ask the user for a hard reload.
+- GitHub Pages serves `site/assets/*` with a ~10-minute cache. The deploy script
+  now stamps `?v=<sha>` into the HTML *and* into `app.js`'s `./util.js` import
+  (`da0ed04`), so a fresh page never runs a cached helper. A reader whose open
+  tab predates the deploy still needs a reload; nothing server-side can push it.
 - P43 has no device or emulator run: post edit, My posts, comment replies/edits,
   the moderation console, block/unblock and the report sheet are covered by
   widget/unit tests with fakes only.
