@@ -63,6 +63,15 @@
   now stamps `?v=<sha>` into the HTML *and* into `app.js`'s `./util.js` import
   (`da0ed04`), so a fresh page never runs a cached helper. A reader whose open
   tab predates the deploy still needs a reload; nothing server-side can push it.
+  `styles.css` is **not** stamped, so a returning browser can render the previous
+  stylesheet for up to ~10 minutes - the polish re-measure on 2026-12-02 needed an
+  `ignoreCache` reload to see the new rules.
+- `site/assets/styles.css` is a **build artifact** compiled from `styles.scss` by
+  the Pages workflow. Editing the CSS alone ships nothing: the first polish
+  attempt did exactly that and the deploy served the old rules while the local
+  copy looked fixed. `assets/styles_parity.test.mjs` now compiles the Sass and
+  fails `npm test` when the committed CSS drifts, and `npm test` runs before
+  `build:css`.
 - P43 has no staff-role management UI. The first `ADMIN` row must be seeded by the
   owner once migration 3 is applied; until then every account sees the neutral
   moderation gate.

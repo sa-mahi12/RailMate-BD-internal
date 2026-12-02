@@ -21,7 +21,7 @@ owner approves the gate. Baseline app `f058afc`, docs `3b3812b`, release
 | Hosted database | **APPLIED, LIVE** | `psuzlyingfmstnyfvlnj` history `20261126000001`-`20261126000006`, verified per file |
 | New Android release | NOT STARTED | Owner approval required; `+29` preserved |
 | Device run | LAUNCH ONLY | debug APK installs and starts on API 36; onboarding + sign-in gate render. Signed-in board/console needs a hosted test account (auth write) - gated |
-| UI polish + before/after screenshots | PENDING | launch-only device pass so far |
+| UI polish + before/after screenshots | **STARTED** | measured list in `docs/P43_POLISH.md`: media height cap (site 434 px / app 420 dp) and timetable density 27 061 -> 14 543 px shipped and re-measured live (`164928e`, `c13f22e`); Sass/CSS drift guard added. Remaining: app timetable card + per-tab captures, blocked on a signed-in session |
 | Full CI | GREEN | local suite 867 pass + analyze clean + format 0; GH "Flutter CI - main only" success on `2fac961`, `aa7ca6c`, `5312787`, `66f1644` |
 | Release candidate | PENDING | needs the DB gate first; `v1.0.0+29` preserved |
 | Owner database gate | **DONE 2026-12-01** | Applied through the hosted Supabase MCP server (OAuth, project-scoped) after a full rolled-back rehearsal; two defects found and fixed forward (block symmetry, anon grants). First `ADMIN` seeded for `sanjidamahi2005@gmail.com`. Open: signed-in device pass, release decision |

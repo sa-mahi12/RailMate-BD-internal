@@ -53,6 +53,37 @@ The first `ADMIN` row was seeded on the owner's instruction:
 true, `moderation_queue()` returns its envelope instead of FORBIDDEN. One row, so
 deleting it restores the neutral card.
 
+### Polish pass, first slice (2026-12-01/02) - `164928e`, `c13f22e`, `3b543b4`
+
+Captured the deployed site (1000 px, 390 px, 360 px) and the emulator up to the
+sign-in gate, measured, and fixed only what the numbers showed
+(`docs/P43_POLISH.md`):
+
+- Portrait media was unclamped. A 480x856 clip laid out 711x1269 and a 1080x1920
+  clip 711x1265 on a 1000 px viewport, taller than the screen. Site now caps at
+  `min(62vh, 440px)` with `contain` (measured 434); the app caps at
+  `kBoardMediaMaxHeight = 420 dp` for both images and uploaded video, proven by a
+  new layout test (1080x1920 at 360 dp -> 360x420, was 640; 16:9 stays 202.5).
+- The timetable was 27 061 px of cards for 126 services, with two chips that never
+  differ repeated on every card plus a per-card source line, and the banner
+  duplicating the page header's notice. Now three lines per card and one meta line
+  carrying only per-service facts and provenance: 27 061 -> 14 543 px, cards
+  197 -> 101 px, verified live after deploy.
+- The click-to-load embed was a blank teal rectangle; it now has a play glyph,
+  label and "loads only when you press play" note in the same 16:9 frame.
+- **Process defect found:** the first attempt edited `site/assets/styles.css`,
+  which is a build artifact - the Pages workflow recompiles it from
+  `styles.scss`, so the deploy shipped the old rules while the local copy looked
+  fixed. Rules moved into the Sass source and `assets/styles_parity.test.mjs` now
+  compiles the Sass and fails CI when the committed CSS drifts.
+
+Deliberately not changed (measured, recorded in the polish doc): the app timetable
+card still uses the old chip layout, the welcome screen's empty middle and the
+teal strip under its sheet, 26 px secondary links (passes WCAG 2.5.8), and the
+test-account spam attachment on the public board (a moderation action, not a
+code defect).
+
+
 The deployed site was then loaded in the paired browser with the bucket already
 private: 3 `<img>` elements, all `/storage/v1/object/sign/post-media/...`, all
 loaded (640/1080/1080 px), 0 broken - the browser-level check the API probes
