@@ -35,8 +35,8 @@
   visibility was one-way (A blocking B hid A from B, not B from A). Fixed forward
   by `20261126000005` and re-verified in both directions. No PITR snapshot was
   taken; that is recorded in `docs/P43_DATABASE_GATE.md` §5 rather than assumed.
-- First `ADMIN` row is **not seeded**: `staff_roles` is empty, so every account
-  sees the neutral "Moderation — not available" card. Needs the owner's auth uid.
+- ~~First `ADMIN` row is **not seeded**~~ — **resolved 2026-12-01**: seeded for
+  `sanjidamahi2005@gmail.com` (`6a9f953e-…`), verified with that account's claims.
 - No signed-in device pass exists for P43. The debug APK was built, installed and
   started on an API 36 emulator (onboarding + sign-in gate render, no crash), and
   every signed-in check after the apply ran as SQL with `request.jwt.claims`, not
@@ -72,11 +72,37 @@
   copy looked fixed. `assets/styles_parity.test.mjs` now compiles the Sass and
   fails `npm test` when the committed CSS drifts, and `npm test` runs before
   `build:css`.
-- P43 has no staff-role management UI. The first `ADMIN` row must be seeded by the
-  owner once migration 3 is applied; until then every account sees the neutral
-  moderation gate.
+- P43 has no staff-role management UI. The first `ADMIN` row was seeded for the
+  owner on 2026-12-01 (`sanjidamahi2005@gmail.com`); further roles still need SQL.
 - Pre-P43 reports live in the P42 tables and are not backfilled into the unified
   queue. The backfill block in migration 3 is commented and inert; the UI states
   the gap in the report sheet and on My reports.
 - `moderation_actions.actor_id` is `ON DELETE RESTRICT`, so deleting a staff auth
   user who has moderation history is refused by design.
+
+## Open follow-ups after the 2026-12-02 wipe + interaction controls
+
+- **Signed-in device pass still absent.** The new card menu (author vs reader),
+  hide + Undo, block confirmation and Profile → Hidden posts are covered by
+  widget tests and hosted SQL probes only. The emulator is parked on the sign-in
+  gate; no credentials are held in this session.
+- **`post-media` bytes may be orphaned.** The wipe deleted the 19 storage object
+  rows, but the Storage API needs a service key that this session does not hold,
+  so the underlying ~27 MB was not confirmed deleted. The bucket is private and
+  no row references those paths; treat as unreachable, not as cleaned.
+- **Per-comment hide does not exist** (deliberate). Reply threads would desync
+  and leave orphaned "replying to …" rows; readers get report + block author,
+  and hiding the post hides its thread. Recorded in
+  `docs/P43_INTERACTION_CONTROLS.md` §1.
+- **Hide is not pushed to the account's other devices.** `post_hides` is not on
+  the Realtime publication; a second device picks the change up on the next
+  refresh. Adding the table to the publication would need a migration and a
+  subscription in the shell.
+- **`attachments_read` is still `using (true)`.** Hiding is per-reader and a
+  moderation-hidden post is excluded from `posts`, so no third-party attachment
+  metadata leak is introduced by this pass, but the P42 note stands: if
+  moderation ever hides posts from everyone, attachment reads must follow post
+  visibility.
+- **`my_hidden_posts()` returns the body.** That is intentional (it is the undo
+  surface and the caller already saw the post), but it means the RPC is a
+  personal-content read and must stay authenticated-only.

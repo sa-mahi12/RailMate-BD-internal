@@ -1,6 +1,22 @@
 # Task board - coordinator updates this each pass
 
-## Latest - P43 official timetable + community completion (started 2026-11-25)
+## Latest - P43 interaction controls + data wipe (2026-12-02)
+
+Owner asked for a one-time wipe of all test/account data and proper per-actor
+controls on every object, with research and a written plan. Plan/audit:
+`docs/P43_INTERACTION_CONTROLS.md`; apply record: `docs/P43_DATABASE_GATE.md` §10.
+
+| Task | State | Evidence / next gate |
+|---|---|---|
+| Data wipe (keep owner `ADMIN` + timetable) | **DONE 2026-12-02** | Backup schema `backup_prewipe_20261202` first; verified users 1 / posts 0 / comments 0 / reactions 0 / ratings 0 / reports 0 / bookings 0 / `post-media` rows 0; trips 1994, stations 24, seats 79 640 kept |
+| Per-reader hide (`post_hides`) | **APPLIED + PROBED** | `20261202000001_p43_post_hides`: own-row RLS, `is_post_hidden()`, `posts_read` excludes hidden rows per reader, `my_hidden_posts()`; hide -> 0 / unhide -> 1 / anon unaffected |
+| Card menu per audience | **DONE** | `Post actions`: author Edit/Delete; reader Hide/Report/Block; share/copy unchanged; permalink mirrored |
+| Hidden posts screen | **DONE** | Profile -> Hidden posts, newest first, per-row Unhide; loading/empty/error states |
+| Tests | **PASS** | `test/board/post_menu_controls_test.dart` (10); full suite 899 pass, analyze clean, format 0 |
+| Device pass | **OPEN** | signed-in menu/hide/block/hidden posts not exercised on the emulator |
+| Release | **NOT STARTED** | `v1.0.0+29` preserved; owner approval required |
+
+## Previous - P43 official timetable + community completion (started 2026-11-25)
 
 Revised handoff: coherent UI, source-backed official timetable as the default
 discovery mode, completed Journey Board (post edit/delete + media cleanup,

@@ -1,6 +1,40 @@
 # CURRENT - live status
 
-## Latest - P43 database gate APPLIED 2026-12-01 (hosted Supabase)
+## Latest - P43 interaction controls + one-time data wipe (2026-12-02)
+
+Owner instruction: delete every test/account data row once, then make sure every
+object has the right controls for whoever is looking at it (author edit/delete +
+edited marker, reader hide-for-me, report, block), backed by research, a written
+plan and real execution. Plan/audit/evidence: `docs/P43_INTERACTION_CONTROLS.md`.
+
+- **Wipe done.** Backup schema `backup_prewipe_20261202` first (posts 6, profiles
+  13, auth users 13, storage rows 19). Then moderation rows, reactions, ratings,
+  comments, reports, attachments, posts, blocks, sanctions, cleanup rows,
+  bookings/seat assignments and the 19 `post-media` object rows were deleted, and
+  the 12 non-admin accounts removed. Kept: the owner's `ADMIN` account and all
+  demo timetable data. Verified: users 1, profiles 1, usernames 1, posts 0,
+  attachments 0, comments 0, reactions 0, ratings 0, reports 0, bookings 0,
+  `post-media` rows 0, staff 1, trips 1994, stations 24, seats 79 640.
+- **New migration applied** `20261202000001_p43_post_hides` via MCP
+  `apply_migration` (`p43_post_hides`), history normalised to the repo prefix:
+  `post_hides` (own-row RLS, cascade), `is_post_hidden(uuid)`, a `posts_read`
+  replacement that excludes a hidden post **for that reader only**, and
+  `my_hidden_posts()` (authenticated only) as the undo surface.
+- **Probes green:** hide -> 0 rows for the hider, `is_post_hidden` true,
+  `my_hidden_posts()` returns the row with body/author/hidden_at, unhide -> 1,
+  anon still sees the post while the owner hides it. Probe rows cleaned.
+- **App:** one `Post actions` overflow menu per card. Author sees Edit/Delete;
+  every other reader sees Hide (with Undo snackbar), Report and Block (confirmed).
+  Share/Copy link stay as buttons. Permalink gets the same menu, refreshes after
+  an edit and pops after delete/hide/block. Profile gains **Hidden posts**
+  (`HiddenPostsScreen`, per-row Unhide). New seams: `hideBoardPost`,
+  `unhideBoardPost`, `fetchHiddenPosts`, `PostFeedState.removePost`.
+- **Tests:** `test/board/post_menu_controls_test.dart` (10) + full suite **899 pass**, analyze clean, format 0 changed.
+- **Open:** signed-in device pass; 27 MB of `post-media` bytes may be orphaned
+  (private bucket, no row references them, no service key here); no release,
+  `v1.0.0+29` preserved.
+
+## Previous - P43 database gate APPLIED 2026-12-01 (hosted Supabase)
 
 PRODUCTION DATABASE NO LONGER FROZEN; the P43 set is live on `psuzlyingfmstnyfvlnj`.
 Owner approved the four migrations on 2026-11-30 and asked for the documented
