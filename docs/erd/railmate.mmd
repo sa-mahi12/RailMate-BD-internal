@@ -103,3 +103,119 @@ erDiagram
     int stars "1..5"
     timestamptz created_at
   }
+
+  profiles ||--o{ post_hides : "hides (user_id)"
+  posts ||--o{ post_hides : "hidden (post_id, cascade)"
+  posts ||--o{ post_attachments : "has (post_id, cascade)"
+  profiles ||--o{ post_attachments : "owns (owner_id)"
+  posts ||--o{ post_reports : "reported (post_id)"
+  profiles ||--o{ post_reports : "reports (reporter_id)"
+  profiles ||--o{ user_blocks : "blocker (blocker_id)"
+  profiles ||--o{ user_blocks : "blocked (blocked_id)"
+  profiles ||--o{ user_reports : "reported (reported_user_id)"
+  profiles ||--o{ user_reports : "reports (reporter_id)"
+  profiles ||--o{ user_sanctions : "sanctioned (user_id)"
+  moderation_cases ||--o{ moderation_reports : "groups (case_id)"
+  moderation_cases ||--o{ moderation_actions : "audits (case_id)"
+  profiles ||--o{ moderation_actions : "acts (actor_id)"
+  posts ||--o{ post_media_cleanup : "cleanup (post_id)"
+  profiles ||--o{ staff_roles : "is staff (user_id)"
+  staff_roles ||--o{ staff_capabilities : "grants (user_id)"
+  profiles ||--o{ staff_role_audit : "acts/target (actor_id, target_user_id)"
+
+  post_attachments {
+    uuid id PK
+    uuid post_id FK "FK posts, cascade"
+    uuid owner_id FK "FK profiles"
+    text kind "image|video|pdf|office|zip|text|link"
+    text storage_path "nullable, private post-media"
+    text external_url "nullable, https only"
+    int display_order
+    int position
+  }
+  post_hides {
+    uuid user_id PK "FK profiles"
+    uuid post_id PK "FK posts, cascade"
+    timestamptz created_at "delete = unhide"
+  }
+  post_reports {
+    uuid id PK
+    uuid post_id FK "FK posts"
+    uuid reporter_id FK "FK profiles"
+    text reason
+    text status
+  }
+  user_blocks {
+    uuid blocker_id PK "FK profiles"
+    uuid blocked_id PK "FK profiles"
+    timestamptz created_at "symmetric is_blocked()"
+  }
+  user_reports {
+    uuid id PK
+    uuid reported_user_id FK "FK profiles"
+    uuid reporter_id FK "FK profiles"
+    text reason
+    text status
+  }
+  user_sanctions {
+    uuid id PK
+    uuid user_id FK "FK profiles"
+    text kind
+    text reason_code
+    timestamptz expires_at "nullable"
+    uuid issued_by FK "FK profiles, nullable"
+  }
+  moderation_cases {
+    uuid id PK
+    text target_type "post|comment|user"
+    uuid target_id
+    text status
+    timestamptz last_report_at
+  }
+  moderation_reports {
+    uuid id PK
+    uuid case_id FK "FK moderation_cases, nullable"
+    uuid reporter_id FK "FK profiles"
+    text target_type
+    uuid target_id
+    text state
+  }
+  moderation_actions {
+    uuid id PK
+    uuid case_id FK "FK moderation_cases"
+    uuid actor_id FK "FK profiles"
+    text action
+    text reason_code
+    jsonb before_state
+    jsonb after_state
+  }
+  post_media_cleanup {
+    uuid id PK
+    uuid owner_id FK "FK profiles"
+    uuid post_id
+    text storage_path
+    text status
+    int attempts
+  }
+  staff_roles {
+    uuid user_id PK "FK profiles"
+    text role "ADMIN|MODERATOR"
+    uuid granted_by FK "FK profiles, nullable"
+    timestamptz granted_at
+  }
+  staff_capabilities {
+    uuid user_id PK "FK staff_roles"
+    text capability PK
+    uuid granted_by FK "FK profiles, nullable"
+    timestamptz granted_at
+  }
+  staff_role_audit {
+    uuid id PK
+    uuid actor_id FK "FK profiles"
+    uuid target_user_id FK "FK profiles"
+    text action
+    text role_before "nullable"
+    text role_after "nullable"
+    text capability "nullable"
+    timestamptz created_at "append-only"
+  }

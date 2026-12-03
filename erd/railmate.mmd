@@ -1,54 +1,221 @@
+%% RailMate BD ERD — regenerated from applied schema 2026-09-27
+%% Source: supabase/migrations/20260927000001_initial_schema.sql (+000003 RPC, +000004 storage, +052 username, +028 graphql, +630 atomic)
+%% All tables live in the `public` schema of hosted project ref psuzlyingfmstnyfvlnj.
 erDiagram
-    PROFILES ||--o{ BOOKINGS : owns
-    PROFILES ||--o{ POSTS : writes
-    PROFILES ||--o{ POST_COMMENTS : writes
-    PROFILES ||--o{ POST_REACTIONS : chooses
-    PROFILES ||--o{ POST_RATINGS : rates
-    STATIONS ||--o{ TRIPS : origin
-    STATIONS ||--o{ TRIPS : destination
-    TRIPS ||--o{ TRIP_SEATS : offers
-    TRIPS ||--o{ BOOKINGS : has
-    BOOKINGS ||--|{ BOOKING_PASSENGERS : contains
-    BOOKINGS ||--|{ BOOKING_SEATS : assigns
-    TRIP_SEATS ||--o| BOOKING_SEATS : allocation
-    POSTS ||--o{ POST_COMMENTS : has
-    POSTS ||--o{ POST_REACTIONS : has
-    POSTS ||--o{ POST_RATINGS : has
-    PROFILES { uuid id PK
-      text username }
-    STATIONS { uuid id PK
-      text code UK
-      text name }
-    TRIPS { uuid id PK
-      uuid origin_station_id FK
-      uuid destination_station_id FK
-      timestamp departure_at
-      int base_fare_bdt }
-    TRIP_SEATS { uuid id PK
-      uuid trip_id FK
-      text seat_code
-      uuid booking_id FK }
-    BOOKINGS { uuid id PK
-      uuid user_id FK
-      uuid trip_id FK
-      uuid request_id UK
-      text status }
-    BOOKING_PASSENGERS { uuid id PK
-      uuid booking_id FK
-      text passenger_name }
-    BOOKING_SEATS { uuid id PK
-      uuid booking_id FK
-      uuid trip_seat_id FK
-      uuid passenger_id FK }
-    POSTS { uuid id PK
-      uuid user_id FK
-      text body }
-    POST_COMMENTS { uuid id PK
-      uuid post_id FK
-      uuid user_id FK }
-    POST_REACTIONS { uuid post_id FK
-      uuid user_id FK
-      text reaction }
-    POST_RATINGS { uuid post_id FK
-      uuid user_id FK
-      int stars }
+  profiles ||--o| usernames : "claims (1:1, FK user_id)"
+  profiles ||--o{ bookings : "owns (user_id)"
+  profiles ||--o{ posts : "authors (user_id)"
+  profiles ||--o{ post_comments : "writes (user_id)"
+  profiles ||--o{ post_reactions : "votes (user_id)"
+  profiles ||--o{ post_ratings : "rates (user_id)"
+  stations ||--o{ trips : "origin (origin_station_id)"
+  stations ||--o{ trips : "destination (destination_station_id)"
+  trips ||--o{ trip_seats : "has (trip_id)"
+  trips ||--o{ bookings : "booked (trip_id)"
+  bookings ||--o{ booking_passengers : "lists (booking_id, cascade)"
+  bookings ||--o{ booking_seats : "links (booking_id, cascade)"
+  bookings ||--o| trip_seats : "holds (trip_seats.booking_id, nullable)"
+  trip_seats ||--o{ booking_seats : "taken (trip_seat_id)"
+  booking_passengers ||--o{ booking_seats : "seated (passenger_id)"
+  posts ||--o{ post_comments : "thread (post_id, cascade)"
+  posts ||--o{ post_reactions : "reacts (post_id, cascade)"
+  posts ||--o{ post_ratings : "rates (post_id, cascade)"
+
+  profiles {
+    uuid id PK "FK auth.users(id), cascade"
+    text display_name
+    timestamptz created_at
+  }
+  usernames {
+    text username PK "regex ^[a-z0-9_]{3,20}$"
+    uuid user_id FK "unique, FK profiles, cascade"
+    timestamptz created_at
+  }
+  stations {
+    uuid id PK
+    text code "unique: DAC CGP SYL RJH demo"
+    text name
+    numeric latitude "nullable"
+    numeric longitude "nullable"
+  }
+  trips {
+    uuid id PK
+    text train_name
+    uuid origin_station_id FK "FK stations, <> destination"
+    uuid destination_station_id FK "FK stations"
+    timestamptz departure_at
+    timestamptz arrival_at "CHECK arrival > departure"
+    int fare_bdt "CHECK >= 0"
+    bool active
+  }
+  bookings {
+    uuid id PK
+    uuid user_id FK "FK profiles"
+    uuid trip_id FK "FK trips"
+    uuid request_id "unique per (user_id, request_id)"
+    text request_fingerprint
+    text status "CONFIRMED|CANCELLED"
+    int total_fare_bdt "CHECK >= 0"
+    timestamptz created_at
+    timestamptz cancelled_at "nullable"
+  }
+  trip_seats {
+    uuid id PK
+    uuid trip_id FK "FK trips"
+    text seat_code "unique per (trip_id, seat_code)"
+    uuid booking_id FK "nullable, FK bookings"
+  }
+  booking_passengers {
+    uuid id PK
+    uuid booking_id FK "FK bookings, cascade"
+    int passenger_order "1..4"
+    text passenger_name "2..80 chars"
+  }
+  booking_seats {
+    uuid id PK
+    uuid booking_id FK "FK bookings, cascade"
+    uuid trip_seat_id FK "FK trip_seats"
+    uuid passenger_id FK "FK booking_passengers"
+  }
+  posts {
+    uuid id PK
+    uuid user_id FK "FK profiles"
+    text body "1..2000 chars"
+    text image_path "nullable, post-media object"
+    timestamptz created_at
+  }
+  post_comments {
+    uuid id PK
+    uuid post_id FK "FK posts, cascade"
+    uuid user_id FK "FK profiles"
+    text body "1..500 chars"
+    timestamptz created_at
+  }
+  post_reactions {
+    uuid post_id PK "FK posts, cascade; PK(post_id,user_id)"
+    uuid user_id PK "FK profiles"
+    text reaction "LIKE|DISLIKE"
+    timestamptz created_at
+  }
+  post_ratings {
+    uuid post_id PK "FK posts, cascade; PK(post_id,user_id)"
+    uuid user_id PK "FK profiles"
+    int stars "1..5"
+    timestamptz created_at
+  }
+
+  profiles ||--o{ post_hides : "hides (user_id)"
+  posts ||--o{ post_hides : "hidden (post_id, cascade)"
+  posts ||--o{ post_attachments : "has (post_id, cascade)"
+  profiles ||--o{ post_attachments : "owns (owner_id)"
+  posts ||--o{ post_reports : "reported (post_id)"
+  profiles ||--o{ post_reports : "reports (reporter_id)"
+  profiles ||--o{ user_blocks : "blocker (blocker_id)"
+  profiles ||--o{ user_blocks : "blocked (blocked_id)"
+  profiles ||--o{ user_reports : "reported (reported_user_id)"
+  profiles ||--o{ user_reports : "reports (reporter_id)"
+  profiles ||--o{ user_sanctions : "sanctioned (user_id)"
+  moderation_cases ||--o{ moderation_reports : "groups (case_id)"
+  moderation_cases ||--o{ moderation_actions : "audits (case_id)"
+  profiles ||--o{ moderation_actions : "acts (actor_id)"
+  posts ||--o{ post_media_cleanup : "cleanup (post_id)"
+  profiles ||--o{ staff_roles : "is staff (user_id)"
+  staff_roles ||--o{ staff_capabilities : "grants (user_id)"
+  profiles ||--o{ staff_role_audit : "acts/target (actor_id, target_user_id)"
+
+  post_attachments {
+    uuid id PK
+    uuid post_id FK "FK posts, cascade"
+    uuid owner_id FK "FK profiles"
+    text kind "image|video|pdf|office|zip|text|link"
+    text storage_path "nullable, private post-media"
+    text external_url "nullable, https only"
+    int display_order
+    int position
+  }
+  post_hides {
+    uuid user_id PK "FK profiles"
+    uuid post_id PK "FK posts, cascade"
+    timestamptz created_at "delete = unhide"
+  }
+  post_reports {
+    uuid id PK
+    uuid post_id FK "FK posts"
+    uuid reporter_id FK "FK profiles"
+    text reason
+    text status
+  }
+  user_blocks {
+    uuid blocker_id PK "FK profiles"
+    uuid blocked_id PK "FK profiles"
+    timestamptz created_at "symmetric is_blocked()"
+  }
+  user_reports {
+    uuid id PK
+    uuid reported_user_id FK "FK profiles"
+    uuid reporter_id FK "FK profiles"
+    text reason
+    text status
+  }
+  user_sanctions {
+    uuid id PK
+    uuid user_id FK "FK profiles"
+    text kind
+    text reason_code
+    timestamptz expires_at "nullable"
+    uuid issued_by FK "FK profiles, nullable"
+  }
+  moderation_cases {
+    uuid id PK
+    text target_type "post|comment|user"
+    uuid target_id
+    text status
+    timestamptz last_report_at
+  }
+  moderation_reports {
+    uuid id PK
+    uuid case_id FK "FK moderation_cases, nullable"
+    uuid reporter_id FK "FK profiles"
+    text target_type
+    uuid target_id
+    text state
+  }
+  moderation_actions {
+    uuid id PK
+    uuid case_id FK "FK moderation_cases"
+    uuid actor_id FK "FK profiles"
+    text action
+    text reason_code
+    jsonb before_state
+    jsonb after_state
+  }
+  post_media_cleanup {
+    uuid id PK
+    uuid owner_id FK "FK profiles"
+    uuid post_id
+    text storage_path
+    text status
+    int attempts
+  }
+  staff_roles {
+    uuid user_id PK "FK profiles"
+    text role "ADMIN|MODERATOR"
+    uuid granted_by FK "FK profiles, nullable"
+    timestamptz granted_at
+  }
+  staff_capabilities {
+    uuid user_id PK "FK staff_roles"
+    text capability PK
+    uuid granted_by FK "FK profiles, nullable"
+    timestamptz granted_at
+  }
+  staff_role_audit {
+    uuid id PK
+    uuid actor_id FK "FK profiles"
+    uuid target_user_id FK "FK profiles"
+    text action
+    text role_before "nullable"
+    text role_after "nullable"
+    text capability "nullable"
+    timestamptz created_at "append-only"
+  }
