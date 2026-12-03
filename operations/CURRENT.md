@@ -1,6 +1,39 @@
 # CURRENT - live status
 
-## Latest - P43 interaction controls + one-time data wipe (2026-12-02)
+## Latest - P44 finish pass (2026-12-03)
+
+Owner asked for the remaining engineering items to be finished, not redesigned:
+security gaps, community/staff administration, Storage orphan work, backup
+hardening, migration reconciliation, timetable coverage, evaluation data,
+academic matrix re-check, signed `1.0.0+30` prep and one consolidated report.
+
+- **Security fixed and hosted-probed.** `20261203000001` makes signed media and
+  raw `post_reactions`/`post_ratings` honour block + visibility. `002` adds
+  RPC-only staff administration (ADMIN `roles_manage`, capability allowlist,
+  last-admin trigger, append-only audit). `004` revokes anon EXECUTE. `005`
+  replaces hide table-replication with a private `hide-sync:<uid>` Broadcast
+  topic and RLS on `realtime.messages`.
+- **A live probe caught a real leak before release**: Realtime delivered a
+  `post_hides` DELETE (unhide) to a different account because DELETE payloads
+  cannot be RLS-filtered. Fixed by `005`; probe now proves same-account sync,
+  other-account silence and no spoofed writes.
+- **App:** Staff & roles screen (Profile, `roles_manage`), role/capability/revoke
+  dialogs, audit list; hide sync via private broadcast; realtime nameless-card
+  reload; empty profile card removed; self-revoke leaves the screen.
+- **Emulator pass:** home, official timetable + compact cards, login, board
+  menu/hide/hidden posts, staff admin grant/capability/revoke/self-revoke,
+  profile. Captures in `docs/qa/p44_*.png`.
+- **Gates:** Flutter 912 pass, analyze clean, format 0; site 23 pass. Version
+  `1.0.0+30`; **not published** (owner authorization).
+- **Docs:** `docs/P44_SECURITY_REVIEW.md`, `docs/P44_DATABASE_GATE.md`,
+  `docs/P44_ACCEPTANCE.md`, `docs/P44_EVALUATION.md`.
+- **Still open:** physical phone (26 checks), historical service-role JWT
+  revocation (owner), ~27 MB possible Storage orphans (owner), backup schema
+  retention (owner), `20261103000001_realtime_publication` ledger drift, Telegram
+  migration unapplied (R-05 PARTIAL), R-24 not announced, timetable commuter/mail
+  summary tables not imported (scanned source), release publication.
+
+## Previous - P43 interaction controls + one-time data wipe (2026-12-02)
 
 Owner instruction: delete every test/account data row once, then make sure every
 object has the right controls for whoever is looking at it (author edit/delete +

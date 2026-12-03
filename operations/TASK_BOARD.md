@@ -1,6 +1,19 @@
 # Task board - coordinator updates this each pass
 
-## Latest - P43 interaction controls + data wipe (2026-12-02)
+## Latest - P44 finish pass (2026-12-03)
+
+| Task | State | Evidence / next gate |
+|---|---|---|
+| Visibility hardening (media, reactions, ratings) | **APPLIED + PROBED** | `20261203000001`; hidden/blocked callers get 0 media, 0 reaction and 0 rating rows; anon keeps visible public media by design |
+| Staff administration | **APPLIED + PROBED + EMULATOR** | `002` RPCs, `004` anon revoke; list/search/grant/revoke/capability/audit on emulator; error codes verified; owner remains sole ADMIN |
+| Hide sync | **FIXED + PROBED** | `003` superseded; `005` private `hide-sync:<uid>` topic; same account syncs, other account sees nothing and cannot write |
+| Board/profile polish | **DONE** | Realtime nameless-card reload; empty profile card removed; ADMIN chip neutral; self-revoke exits cleanly |
+| Tests | **PASS** | Flutter 912, staff admin 13, site 23; analyze clean; format 0 |
+| Emulator pass | **DONE** | Home, timetable, login, board menu/hide/hidden, staff admin, profile; `docs/qa/p44_*.png` |
+| Release prep | **VERSIONED, NOT PUBLISHED** | `1.0.0+30`; owner authorization required for `release.yml` |
+| Phone pass | **OPEN** | 26 checks in `docs/qa/physical-device-checklist.md` |
+
+## Previous - P43 interaction controls + data wipe (2026-12-02)
 
 Owner asked for a one-time wipe of all test/account data and proper per-actor
 controls on every object, with research and a written plan. Plan/audit:

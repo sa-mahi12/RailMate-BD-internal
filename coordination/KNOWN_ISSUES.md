@@ -94,10 +94,11 @@
   and leave orphaned "replying to …" rows; readers get report + block author,
   and hiding the post hides its thread. Recorded in
   `docs/P43_INTERACTION_CONTROLS.md` §1.
-- **Hide is not pushed to the account's other devices.** `post_hides` is not on
-  the Realtime publication; a second device picks the change up on the next
-  refresh. Adding the table to the publication would need a migration and a
-  subscription in the shell.
+- ~~**Hide is not pushed to the account's other devices.**~~ **Resolved in P44
+  (2026-12-03).** Table replication was tried and rejected: Realtime cannot
+  RLS-filter DELETE payloads, and a live probe showed another account receiving
+  an unhide event. The app now uses a private `hide-sync:<uid>` Broadcast topic
+  with RLS on `realtime.messages`; the database remains the source of truth.
 - **`attachments_read` is still `using (true)`.** Hiding is per-reader and a
   moderation-hidden post is excluded from `posts`, so no third-party attachment
   metadata leak is introduced by this pass, but the P42 note stands: if
@@ -106,3 +107,24 @@
 - **`my_hidden_posts()` returns the body.** That is intentional (it is the undo
   surface and the caller already saw the post), but it means the RPC is a
   personal-content read and must stay authenticated-only.
+
+## Open follow-ups after P44 (2026-12-03)
+
+- Historical service-role JWT is still **not proven revoked**. A clean tree and
+  a passing secret scan do not retire it; the owner must execute
+  `docs/security/credential-rotation-runbook.md` and observe rejection.
+- ~27 MB of `post-media` bytes may still be orphaned (no service key here). The
+  owner procedure is in `docs/P44_SECURITY_REVIEW.md` §3; no object was deleted.
+- `backup_prewipe_20261202` is retained and is not exposed through the Data API.
+  Dropping it needs separate authorization.
+- `20261103000001_realtime_publication` has an effect but no history row.
+  P44 deliberately did not invent a ledger entry; reconciliation is an owner
+  decision.
+- `20261120000001_telegram_phone_verification` remains unapplied; R-05 stays
+  PARTIAL and must not be marked applied to tidy the ledger.
+- Timetable coverage remains 126 services. The two commuter/mail summary
+  sections are scanned pages with no text layer; transcribing them row by row
+  needs a verified human/OCR pass. No row may be invented.
+- Physical-phone acceptance remains open (26 checks). P44 evidence is emulator
+  only.
+- Release `1.0.0+30` is versioned but unpublished; publishing is owner-gated.
