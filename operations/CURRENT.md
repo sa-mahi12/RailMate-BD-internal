@@ -37,8 +37,9 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   in the hosted secret store (token never printed or written to disk);
   `setWebhook` verified with `pending=0`, no last error. Live probes: webhook
   `401/401/400`, challenge create returns the `t.me` deep link, real `/start`
-  update processed once with a bot reply. No contact shared, so R-05 still
-  PARTIAL and no phone number was stored.
+  taps were processed and deduped with the bot replying the correct 5-minute
+  expiry message (the taps came 12 min after the challenge). No contact shared,
+  so R-05 still PARTIAL and no phone number was stored.
 - **Still owner-only:** the contact-share acceptance tap, legacy JWT key
   retirement (needs a coordinated publishable-key release first - see
   `KNOWN_ISSUES`), backup retention decision, physical phone (26 checks),
