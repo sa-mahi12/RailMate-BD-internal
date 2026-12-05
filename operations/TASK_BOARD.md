@@ -1,6 +1,20 @@
 # Task board - coordinator updates this each pass
 
-## Latest - P44 finish pass (2026-12-03)
+## Latest - P45 key migration + Telegram staging (2026-12-05)
+
+| Task | State | Evidence / next gate |
+|---|---|---|
+| Modern Supabase keys in Edge Functions | **DEPLOYED + PROBED** | `47c8411`; shared resolver prefers publishable/secret dictionaries; `book-trip` v2, `cancel-booking` v2, `telegram-challenge` v1, `telegram-webhook` v1; live probes 400/404/405/503/401 |
+| Telegram phone-verification schema | **APPLIED + PROBED** | `20261120000001`; RLS on, anon revoked, authenticated read-own only, DML revoked; 0 probe rows |
+| Migration ledger | **NORMALISED** | `20261103000001` row added after proving publication membership; Telegram row pointed at committed version |
+| Storage orphan check | **INSPECTED, NOTHING DELETED** | 0 `storage.objects`, 0 attachments, 0 posts; raw bytes not reachable via API |
+| Telegram bot + webhook + live contact | **OWNER** | BotFather, 3 secrets, `setWebhook`, contact test; R-05 PARTIAL |
+| Tests | **PASS** | Flutter 912, Deno 40, site 23, analyze clean; CI 47480147262 success |
+| +30 launch | **EMULATOR LAUNCH OK** | `versionCode=30`; `docs/qa/p45/emulator-launch.png` |
+| Release prep | **VERSIONED, NOT PUBLISHED** | `1.0.0+30`; owner authorization required for `release.yml` |
+| Phone pass | **OPEN** | 26 checks in `docs/qa/physical-device-checklist.md` |
+
+## Previous - P44 finish pass (2026-12-03)
 
 | Task | State | Evidence / next gate |
 |---|---|---|

@@ -108,6 +108,30 @@
   surface and the caller already saw the post), but it means the RPC is a
   personal-content read and must stay authenticated-only.
 
+## Open follow-ups after P45 (2026-12-05)
+
+- Telegram: schema applied and both functions deployed from `47c8411`; the bot,
+  three secrets, webhook registration and live contact proof are still owner
+  actions. R-05 stays PARTIAL.
+- Legacy service-role JWT still not proven revoked and the legacy anon JWT is
+  still enabled alongside the modern publishable key. Disable them in Dashboard
+  -> Settings -> API keys after confirming no other consumer; the functions now
+  prefer the modern dictionaries.
+- ~27 MB of possible `post-media` bytes are still unreachable through the
+  Storage API because no `storage.objects` row exists. Reclaiming them is a
+  project-level storage action; nothing can be deleted safely from SQL.
+- `backup_prewipe_20261202` is retained; dropping needs explicit authorization.
+- `20261103000001_realtime_publication` ledger row was added after proving the
+  publication membership; the Telegram migration row now points at the committed
+  version. No effect was reapplied.
+- Timetable coverage remains 126 services (scanned commuter/mail tables).
+- Physical-phone acceptance remains open (26 checks).
+- Release `1.0.0+30` is versioned, CI-green and launch-tested on the emulator but
+  unpublished; publishing is owner-gated.
+- Supabase advisor still reports `auth_leaked_password_protection` off and the
+  two intentional SECURITY DEFINER public views; enabling leaked-password
+  protection is a dashboard toggle.
+
 ## Open follow-ups after P44 (2026-12-03)
 
 - Historical service-role JWT is still **not proven revoked**. A clean tree and

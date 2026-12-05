@@ -1,6 +1,39 @@
 # CURRENT - live status
 
-## Latest - P44 finish pass (2026-12-03)
+## Latest - P45 key migration + Telegram schema/staging (2026-12-05)
+
+Owner asked for autonomous completion of everything that is not a physical-phone
+step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
+
+- **Modern Supabase keys.** New `_shared/supabase_keys.ts` prefers
+  `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`, accepts singular modern
+  names and keeps the legacy pair as a documented fallback; all four functions
+  fail closed. `_shared/supabase_keys_test.ts` adds 7 tests. `.env.example`
+  files show placeholders only. Redeployed: `book-trip` v2, `cancel-booking` v2,
+  `telegram-challenge` v1, `telegram-webhook` v1.
+- **Runtime probes** with a throw-away account (created and deleted in-run):
+  cancel-booking `404 NOT_FOUND`; book-trip `400 INVALID_REQUEST`;
+  telegram-challenge cancel `200 {"cancelled":0}`, create
+  `503 TELEGRAM_NOT_CONFIGURED`, no bearer `401`; webhook without secret
+  `500 SERVER_MISCONFIGURED`. No `SERVER_MISCONFIGURED` on the resolved path.
+- **Telegram migration applied** `20261120000001_telegram_phone_verification`:
+  `phone_verifications` + `telegram_webhook_updates`, RLS on, anon revoked,
+  authenticated read-own only (insert/update/delete revoked). Probes rows 0.
+- **Ledger normalised:** added the missing `20261103000001_realtime_publication`
+  row after proving the publication membership, and pointed the Telegram migration
+  row at the committed version.
+- **Storage:** `post-media` has 0 `storage.objects` rows, `post_attachments` 0,
+  `posts` 0; nothing deleted, no SQL against `storage.objects`. The possible
+  ~27 MB of raw orphan bytes are not reachable through the API.
+- **Gates:** Flutter 912 pass, analyze clean, Deno 40 pass + check pass, site 23
+  pass. CI on `47c8411`: run `47480147262`.
+- **Still owner-only:** BotFather bot + three secrets + webhook + live contact
+  proof (R-05 PARTIAL), legacy service-role key disable, `+30` publication,
+  backup retention decision, leaked-password protection toggle, physical phone
+  (26 checks), OpenRouter live call. `docs/P45_ACCEPTANCE.md` has the detail
+  and `docs/qa/p45/live-probes.txt` the raw evidence.
+
+## Previous - P44 finish pass (2026-12-03)
 
 Owner asked for the remaining engineering items to be finished, not redesigned:
 security gaps, community/staff administration, Storage orphan work, backup
