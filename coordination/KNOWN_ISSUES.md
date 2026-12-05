@@ -135,8 +135,14 @@
 - Physical-phone acceptance remains open (26 checks).
 - Release `v1.0.0+30` is published (run 47481425745 from `375404b`); +29 preserved.
 - Supabase advisor still reports `auth_leaked_password_protection` off and the
-  two intentional SECURITY DEFINER public views; enabling leaked-password
-  protection is a dashboard toggle.
+  two intentional SECURITY DEFINER public views. Verified 2026-12-05: the
+  dashboard toggle exists under Auth -> Providers -> Email, but saving it fails
+  with *"Configuring leaked password protection via HaveIBeenPwned.org is
+  available on Pro Plans and up"*. So it is plan-blocked, not merely unpressed;
+  nothing was changed (the switch was reverted, state confirmed `false`). Do not
+  claim it can be enabled on this plan.
+- Captcha protection was inspected and left **off** (state re-verified after the
+  attempt); no auth setting was persisted by the P45 run.
 
 ## Open follow-ups after P44 (2026-12-03)
 

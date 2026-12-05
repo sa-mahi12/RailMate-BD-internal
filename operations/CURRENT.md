@@ -41,8 +41,9 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   PARTIAL and no phone number was stored.
 - **Still owner-only:** the contact-share acceptance tap, legacy JWT key
   retirement (needs a coordinated publishable-key release first - see
-  `KNOWN_ISSUES`), leaked-password protection toggle, backup retention decision,
-  physical phone (26 checks), OpenRouter live call.
+  `KNOWN_ISSUES`), backup retention decision, physical phone (26 checks),
+  OpenRouter live call. Leaked-password protection is Pro-plan-blocked (verified
+  error), not an owner toggle.
   `docs/P45_ACCEPTANCE.md` has the detail and `docs/qa/p45/live-probes.txt` the
   raw evidence.
 
