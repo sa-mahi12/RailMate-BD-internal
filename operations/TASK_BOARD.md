@@ -11,7 +11,7 @@
 | Telegram bot + webhook + live contact | **OWNER** | BotFather, 3 secrets, `setWebhook`, contact test; R-05 PARTIAL |
 | Tests | **PASS** | Flutter 912, Deno 40, site 23, analyze clean; CI 47480147262 success |
 | +30 launch | **EMULATOR LAUNCH OK** | `versionCode=30`; `docs/qa/p45/emulator-launch.png` |
-| Release prep | **VERSIONED, NOT PUBLISHED** | `1.0.0+30`; owner authorization required for `release.yml` |
+| Signed `v1.0.0+30` | **PUBLISHED** | Run 47481425745 from `375404b`; 8 assets; universal SHA256 `57e0a167…`; cert `37c67c4c…`; +29 preserved |
 | Phone pass | **OPEN** | 26 checks in `docs/qa/physical-device-checklist.md` |
 
 ## Previous - P44 finish pass (2026-12-03)

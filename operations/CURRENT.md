@@ -27,11 +27,16 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   ~27 MB of raw orphan bytes are not reachable through the API.
 - **Gates:** Flutter 912 pass, analyze clean, Deno 40 pass + check pass, site 23
   pass. CI on `47c8411`: run `47480147262`.
+- **Signed `v1.0.0+30` published** (owner authorized): release run `47481425745`
+  from `375404b`, 8 assets, universal APK SHA256 `57e0a167…5cb1ad`, versionCode
+  30, same `37c67c4c…` certificate as +28/+29, `psuzlyingfmstnyfvlnj` embedded,
+  no `service_role` string, installs and launches on the API 36 emulator.
+  `v1.0.0+29` and earlier releases preserved.
 - **Still owner-only:** BotFather bot + three secrets + webhook + live contact
-  proof (R-05 PARTIAL), legacy service-role key disable, `+30` publication,
-  backup retention decision, leaked-password protection toggle, physical phone
-  (26 checks), OpenRouter live call. `docs/P45_ACCEPTANCE.md` has the detail
-  and `docs/qa/p45/live-probes.txt` the raw evidence.
+  proof (R-05 PARTIAL), legacy anon/service key disable + leaked-password
+  protection toggle, backup retention decision, physical phone (26 checks),
+  OpenRouter live call. `docs/P45_ACCEPTANCE.md` has the detail and
+  `docs/qa/p45/live-probes.txt` the raw evidence.
 
 ## Previous - P44 finish pass (2026-12-03)
 

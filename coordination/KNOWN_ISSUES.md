@@ -126,8 +126,7 @@
   version. No effect was reapplied.
 - Timetable coverage remains 126 services (scanned commuter/mail tables).
 - Physical-phone acceptance remains open (26 checks).
-- Release `1.0.0+30` is versioned, CI-green and launch-tested on the emulator but
-  unpublished; publishing is owner-gated.
+- Release `v1.0.0+30` is published (run 47481425745 from `375404b`); +29 preserved.
 - Supabase advisor still reports `auth_leaked_password_protection` off and the
   two intentional SECURITY DEFINER public views; enabling leaked-password
   protection is a dashboard toggle.
