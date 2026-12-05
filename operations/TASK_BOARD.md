@@ -106,7 +106,7 @@ and artifact gates are recorded when observed, not predicted.
 | Live OpenRouter rewrite | BLOCKED_OWNER | Owner BYOK key/consent; no provider success claimed |
 | Corrected signed +28 release | PUBLISHED | Run 45213896700 success; 8 assets, digests, v2 signatures, versionCode4028, map-provider.js present in all APKs/AAB; +27 preserved |
 | Physical-phone smoke test | BLOCKED_OWNER | No connected physical phone; 26-row checklist unperformed; +28 emulator launch only |
-| Historical exposed-credential retirement | BLOCKED_OWNER / URGENT | Review compatible API-key migration; legacy revocation unknown, not performed |
+| Historical exposed-credential retirement | BLOCKED_OWNER / URGENT | Legacy JWT anon+service_role still live and consumed by Pages `config.js` and the `+30` APK via `vars.SUPABASE_ANON_KEY`. Dashboard button exists but disabling now breaks site + app; needs coordinated publishable-key release, then disable |
 
 ## Historical preparation board (superseded, retained)
 

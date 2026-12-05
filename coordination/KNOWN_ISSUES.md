@@ -114,10 +114,16 @@
   `@railmate_bd_verify_bot` created, three secrets stored and the webhook
   verified (`pending=0`). Only the consent tap that shares a personal number is
   untested; R-05 stays PARTIAL.
-- Legacy service-role JWT still not proven revoked and the legacy anon JWT is
-  still enabled alongside the modern publishable key. Disable them in Dashboard
-  -> Settings -> API keys after confirming no other consumer; the functions now
-  prefer the modern dictionaries.
+- Legacy JWT keys (anon + service_role) are still **live and in use**, not
+  merely "not revoked". Dashboard -> Settings -> API keys offers a single
+  project-wide `Disable JWT-based API keys` button, but `vars.SUPABASE_ANON_KEY`
+  still holds the legacy anon JWT: the deployed Pages `assets/config.js` ships
+  it, and the signed `+30` universal APK carries both key forms while
+  `AppConfig` reads the `SUPABASE_ANON_KEY` define first. Disabling today would
+  break the live site and the published app. Retirement needs a coordinated
+  change: point the site and a new release at the publishable key, ship it, then
+  disable. Owner decision, not a P45 action. The four functions already prefer
+  the modern dictionaries, so they are not the blocker.
 - ~27 MB of possible `post-media` bytes are still unreachable through the
   Storage API because no `storage.objects` row exists. Reclaiming them is a
   project-level storage action; nothing can be deleted safely from SQL.

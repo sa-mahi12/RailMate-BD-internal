@@ -39,9 +39,10 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   `401/401/400`, challenge create returns the `t.me` deep link, real `/start`
   update processed once with a bot reply. No contact shared, so R-05 still
   PARTIAL and no phone number was stored.
-- **Still owner-only:** the contact-share acceptance tap, legacy
-  anon/service key disable + leaked-password protection toggle, backup retention
-  decision, physical phone (26 checks), OpenRouter live call.
+- **Still owner-only:** the contact-share acceptance tap, legacy JWT key
+  retirement (needs a coordinated publishable-key release first - see
+  `KNOWN_ISSUES`), leaked-password protection toggle, backup retention decision,
+  physical phone (26 checks), OpenRouter live call.
   `docs/P45_ACCEPTANCE.md` has the detail and `docs/qa/p45/live-probes.txt` the
   raw evidence.
 
