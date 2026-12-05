@@ -40,6 +40,14 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   taps were processed and deduped with the bot replying the correct 5-minute
   expiry message (the taps came 12 min after the challenge). No contact shared,
   so R-05 still PARTIAL and no phone number was stored.
+- **Signed-in smoke on the published binary.** The installed `base.apk` on the
+  emulator was pulled back and hashed to `f9961422…c257547`, i.e. byte-identical
+  to the published `RailMate-BD-1.0.0-x86_64.apk`. With a throw-away account
+  (created and deleted in the run) the pass covered onboarding, login, home,
+  station-guide detail, the interactive Leaflet/OSM guide (tiles, marker popup,
+  attribution) and the profile's `Verify with Telegram` card. Evidence:
+  `docs/qa/p45/signed-in/`. This upgrades the R-10 observation from `+26` to
+  `+30`; it is not the 26-item physical-phone acceptance.
 - **Still owner-only:** the contact-share acceptance tap, legacy JWT key
   retirement (needs a coordinated publishable-key release first - see
   `KNOWN_ISSUES`), backup retention decision, physical phone (26 checks),
