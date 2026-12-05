@@ -110,9 +110,10 @@
 
 ## Open follow-ups after P45 (2026-12-05)
 
-- Telegram: schema applied and both functions deployed from `47c8411`; the bot,
-  three secrets, webhook registration and live contact proof are still owner
-  actions. R-05 stays PARTIAL.
+- Telegram: schema applied, both functions deployed from `47c8411`, bot
+  `@railmate_bd_verify_bot` created, three secrets stored and the webhook
+  verified (`pending=0`). Only the consent tap that shares a personal number is
+  untested; R-05 stays PARTIAL.
 - Legacy service-role JWT still not proven revoked and the legacy anon JWT is
   still enabled alongside the modern publishable key. Disable them in Dashboard
   -> Settings -> API keys after confirming no other consumer; the functions now

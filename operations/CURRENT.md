@@ -32,11 +32,18 @@ step. Executed and pushed `47c8411` on `main` (owner identity, direct commit).
   30, same `37c67c4c…` certificate as +28/+29, `psuzlyingfmstnyfvlnj` embedded,
   no `service_role` string, installs and launches on the API 36 emulator.
   `v1.0.0+29` and earlier releases preserved.
-- **Still owner-only:** BotFather bot + three secrets + webhook + live contact
-  proof (R-05 PARTIAL), legacy anon/service key disable + leaked-password
-  protection toggle, backup retention decision, physical phone (26 checks),
-  OpenRouter live call. `docs/P45_ACCEPTANCE.md` has the detail and
-  `docs/qa/p45/live-probes.txt` the raw evidence.
+- **Telegram bot wired.** `@railmate_bd_verify_bot` created via BotFather
+  (description, `/start` command, group joining disabled); the three secrets are
+  in the hosted secret store (token never printed or written to disk);
+  `setWebhook` verified with `pending=0`, no last error. Live probes: webhook
+  `401/401/400`, challenge create returns the `t.me` deep link, real `/start`
+  update processed once with a bot reply. No contact shared, so R-05 still
+  PARTIAL and no phone number was stored.
+- **Still owner-only:** the contact-share acceptance tap, legacy
+  anon/service key disable + leaked-password protection toggle, backup retention
+  decision, physical phone (26 checks), OpenRouter live call.
+  `docs/P45_ACCEPTANCE.md` has the detail and `docs/qa/p45/live-probes.txt` the
+  raw evidence.
 
 ## Previous - P44 finish pass (2026-12-03)
 
